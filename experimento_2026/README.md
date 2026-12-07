@@ -1,70 +1,90 @@
-# Experimento de detecção e análise de pluma
+# Detecção e análise de pluma
 
-Modelagem Computacional, Profa. Raquel Lobosco, UNIFESP. Experimento realizado em São José dos Campos em 30/11/2026.
+Projeto de Modelagem Computacional da UNIFESP. O notebook que já estava em uso continua no [mesmo endereço do Colab](https://colab.research.google.com/github/EduNascimento14/ModelagemComputacional/blob/main/experimento_2026/Projeto_Pluma_2026.ipynb). Consulte o [relatório técnico](RELATORIO.md) e os [resultados resumidos do modelo final](resultados/modelo_final/).
 
-- [Abrir o notebook no Colab](https://colab.research.google.com/github/EduNascimento14/ModelagemComputacional/blob/main/experimento_2026/Projeto_Pluma_2026.ipynb)
-- [Relatório técnico e conferência do enunciado](RELATORIO.md)
-- [Anotações de referência](referencia.json)
-- [Resultados resumidos](resultados/)
+## Começar no Colab
 
-O notebook que já havia sido compartilhado continua no [mesmo endereço](https://colab.research.google.com/github/EduNascimento14/ModelagemComputacional/blob/main/Projeto_REVAP_SAM_ERA5.ipynb). Ele aponta para este experimento e mantém o estudo anterior da REVAP.
+1. Abra o notebook e deixe `MODO = 'analise'`. Selecione GPU quando disponível.
+2. Envie `Pluma_Atualizada_Modelos.zip` quando for solicitado. Se já extraiu o pacote no ambiente, indique `PLUMA_ASSETS` e `PLUMA_PESOS_FINAL`. O notebook verifica o SHA-256 dos pesos iniciais e o peso final acompanhado de proveniência.
+3. Envie uma imagem ou vídeo ou ajuste `ENTRADA` para um caminho local do Colab, como `Path('/content/meu_video.mp4')`. O notebook também aceita caminhos de um Drive previamente montado. Análises de fumaça rosa podem ativar `COR_ROSA = True`. Na interface de upload padrão, envie um arquivo de mídia por vez.
+4. Execute as células e baixe `Pluma_Nova_Execucao.zip` pela aba Arquivos. O modo `analise` carrega os pesos; cada nova mídia passa apenas pela inferência e pela exportação.
 
-## Entradas
-
-| Pacote | Conteúdo |
-|---|---|
-| `Pluma_Entradas.zip` | Dois MOV originais, capturas JPEG da bússola, foto JPEG do bastão, PDF do enunciado e SHA-256. |
-| `Pluma_Projeto_Resultados.zip` | Notebook, código, configuração, relatório, pesos iniciais e ajustados, resultados completos e resposta ERA5 arquivada. |
-
-Os ZIPs acompanham a entrega do projeto. Os vídeos, quadros experimentais e pesos ajustados ficam no material baixável. As tabelas e curvas resumidas também estão neste repositório.
-
-## Colab
-
-1. Abra o notebook pelo link acima e selecione uma GPU, quando disponível.
-2. Envie `Pluma_Entradas.zip` quando a célula de entradas solicitar. Se já estiver usando o Drive, monte-o e aponte `PLUMA_DADOS` para a pasta que contém os dois MOV. A célula extrai o ZIP em `dados/` sem modificar o arquivo de origem.
-3. Execute as células em ordem. A primeira instala as bibliotecas preservando o par PyTorch/torchvision do Colab. Os pesos iniciais são verificados por SHA-256 depois do download.
-4. Para reaproveitar o treino, extraia do pacote `pesos_executados/` para o diretório de execução ou configure `PLUMA_PESOS`. Para refazer os dois ajustes, use `PLUMA_REFAZER_TREINO=1`. Em CPU, o treino e a inferência podem levar vários minutos.
-5. Baixe `Pluma_Resultados_Reproduzidos.zip` na aba Arquivos do Colab.
+`MODO = 'treinar'` usa os dois MOV originais de `Pluma_Entradas.zip` para ajustar o modelo final. Ele grava um novo checkpoint em `treino_final_*/pesos/`. Depois do treino, indique o caminho desse checkpoint no modo `analise`. `MODO = 'cruzado'` usa os dois pesos cruzados incluídos no pacote. Os [resultados de M1](resultados/M1/metricas.csv) e [M2](resultados/M2/metricas.csv) da avaliação cruzada permanecem disponíveis.
 
 ## Execução local
 
-Use Python 3.12 e FFmpeg com os comandos `ffmpeg` e `ffprobe` no PATH. No Windows, também é possível definir `PLUMA_FFMPEG_DIR` com a pasta que contém os dois executáveis. A execução de referência usou FFmpeg 9.1. Extraia `Pluma_Projeto_Resultados.zip` e coloque `Pluma_Entradas.zip` ao lado do notebook. Em um ambiente virtual ativado, instale primeiro o par PyTorch/torchvision. Para a configuração CPU testada no Windows:
+Extraia o pacote de modelos e use Python 3.12. Instale o FFmpeg e deixe `ffmpeg` e `ffprobe` no PATH ou aponte `PLUMA_FFMPEG_DIR` para a pasta dos executáveis. Em um ambiente virtual:
 
 ```sh
 python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r requirements.txt jupyterlab
+python -m pip install -r experimento_2026/requirements.txt jupyterlab
 python -m pip install --force-reinstall --no-deps opencv-contrib-python==4.11.0.86
 jupyter lab
 ```
 
-Abra `Projeto_Pluma_2026.ipynb` e execute as células. A última reinstalação garante a presença de `cv2.dnn_superres`, pois os pacotes OpenCV compartilham o módulo `cv2`. Os scripts aceitam `--device 0` em um ambiente CUDA funcional. Para execução via linha de comando, com o ZIP de entradas extraído em `dados/` e os pesos iniciais em `assets/`:
+Abra `experimento_2026/Projeto_Pluma_2026.ipynb`, configure a entrada e execute. A última instalação garante o módulo `cv2.dnn_superres` usado pela avaliação cruzada. O notebook preserva o par PyTorch/torchvision do Colab e seleciona GPU quando o PyTorch detecta CUDA.
+
+O mesmo analisador pode ser chamado pela linha de comando, a partir da raiz do pacote:
 
 ```sh
-python train.py --data dados --assets assets --out saida_pluma/treino --device cpu
-python weather.py --out saida_pluma/ERA5 --meta saida_pluma/treino --raw resultados/ERA5/era5_open_meteo.json
-python analyze.py --data dados --assets assets --out saida_pluma/analise --meta saida_pluma/treino --weights saida_pluma/treino/treinos --device cpu
+python experimento_2026/uso.py --entrada minha_imagem.png --pesos pesos/yolo_pluma_final.pt --proveniencia pesos/pesos.json --sam assets/mobile_sam.pt --saida minhas_saidas/imagem
+python experimento_2026/uso.py --entrada meu_video.mov --pesos pesos/yolo_pluma_final.pt --proveniencia pesos/pesos.json --sam assets/mobile_sam.pt --saida minhas_saidas/video --cor-rosa
+python experimento_2026/train.py --data dados --assets assets --out meus_treinos/ajuste_01 --fold final
 ```
 
-O notebook realiza a preparação de metadados separadamente e pode reaproveitar os pesos. Use `--seq M1` ou `--seq M2` em `analyze.py` para reproduzir uma medição. As variáveis de ambiente aceitas no notebook incluem `PLUMA_PROJETO`, `PLUMA_DADOS`, `PLUMA_SAIDA`, `PLUMA_ASSETS`, `PLUMA_PESOS`, `PLUMA_DEVICE` e `PLUMA_ERA5_JSON`.
+Use uma pasta de saída distinta por entrada ou versão. `--device 0` seleciona GPU CUDA quando disponível. `--confianca`, `--max-lado` e `--sam-lado` permitem mudar o limiar e as resoluções de trabalho. Para automatizar o notebook, também estão disponíveis `PLUMA_ENTRADA`, `PLUMA_MODO`, `PLUMA_PESOS_FINAL`, `PLUMA_PROVENIENCIA`, `PLUMA_DADOS`, `PLUMA_SAIDA`, `PLUMA_COR_ROSA` e `PLUMA_DEVICE`. Um lote pode ser fornecido como JSON em `PLUMA_LOTE_JSON`, com identificadores de pastas como chaves e caminhos de mídia como valores.
 
-## Organização das saídas
+## Saídas
 
-| Caminho | Evidência |
+| Arquivo | Conteúdo |
 |---|---|
-| `metadados/` | Inventário dos MOV, FFprobe bruto e PTS por quadro. |
-| `treinos/treino_M[12]/` | Parâmetros Ultralytics, resultados de ajuste e SHA-256 dos checkpoints. |
-| `manifesto_treino_M[12].csv` e `divisao_M[12].json` | Procedência, quadros, rótulos fracos, negativos e divisão. |
-| `analise/M[12]/por_quadro.csv` | Timestamps, caixa, estados e descritores. Prefixo `sam_` para MobileSAM e `cor_` para o controle de cor. |
-| `analise/M[12]/predicoes.csv` | Caixas após NMS, inclusive escores baixos usados para AP. |
-| `analise/M[12]/metricas.csv` e `comparacao_referencia.csv` | Precisão, revocação, AP, métricas de máscara e comparação pareada. |
-| `analise/M[12]/exemplos/` e `mascaras/` | Referências, controles negativos, variantes com os mesmos índices, ampliações e diagnósticos SAM. PNGs binários na grade 960 × 540. |
-| `analise/M[12]/*.png` e `video_anotado.mp4` | Gráficos e prévia visual em 30 quadros/s, sem áudio. A legenda identifica o método da máscara exibida. |
-| `ERA5/` | Resposta da API sem credencial, consulta CDS preparada e associação horária, por medição e por quadro. |
+| `por_quadro.csv` | Tempo, método da máscara, estado YOLO + SAM, confiança e caixa do YOLO, geometria, deslocamento e estado do volume. Imagem avulsa tem uma linha. |
+| `mascaras/` | PNGs na grade de trabalho. Branco é pluma, preto é fundo. Preto integral indica ausência de máscara válida quando `metodo_mascara=sem_mascara`. |
+| `paineis/` e `paineis.csv` | Original orientado, máscara e sobreposição. Incluem quadro, tempo, método, estado e regra de seleção. |
+| `evolucao.png` e `centroides.png` | Séries de vídeo, trajetória de centroides e intervalos sem saída YOLO + SAM. As taxas usam PTS e passos entre máscaras consecutivas do mesmo método. |
+| `ocupacao.png` e `ocupacao.npz` | Frequência por pixel na grade de trabalho, consolidada e separada por método. O denominador é o total de quadros, inclusive os sem máscara. |
+| `video_anotado.mp4` | Prévia sem áudio em taxa constante, com o método exibido. Use o CSV para os tempos reais. |
+| `execucao.json` | Proveniência, hashes, versões, escala da grade, parâmetros de inferência e contagem por método. |
+| `avaliacao_anotada.csv` e `avaliacao_anotada.json` | Avaliação opcional de uma entrada anotada. Caixas a IoU ≥ 0,50 e métricas de máscara para SAM e saída final. |
 
-Os números de quadro começam em 0. O CSV temporal usa o primeiro PTS como origem e mantém os tempos reais do decodificador. Caixas e medidas nos CSVs estão na grade equivalente a 1920 × 1080, com x para a direita e y para baixo. O eixo principal está em graus no intervalo [0,180), em relação ao eixo x, e só é preenchido acima do limiar de anisotropia. Campos vazios correspondem a ausência de medida. A posição da câmera vem da bússola, enquanto o UTC estimado de cada quadro usa a data QuickTime de captura ancorada no primeiro PTS.
+A jornada normal de inferência usa a caixa de maior confiança do YOLO11n a partir de 0,25 e o MobileSAM guiado por essa caixa. Se habilitado, o controle rosa atua somente quando esse caminho fica sem máscara e aplica diferenças fixas entre os canais de cor. A saída marca `YOLO+SAM`, `cromatico_rosa` ou `sem_mascara`. O controle rosa é sensível a objetos de cor semelhante. O eixo principal é axial no intervalo de 0 a 180 graus, com x para a direita e y para baixo. Os pixels reportados correspondem à grade nativa depois da orientação da mídia. As áreas são estimativas da máscara da grade de trabalho remapeada para a grade nativa.
 
-A entrada meteorológica pública pode ser atualizada omitindo `--raw` em `weather.py`. Para a extração alternativa pelo Copernicus CDS, aceite os termos do produto e configure a credencial na forma indicada na documentação. Rode `weather.py --out saida_pluma/ERA5 --cds`, ou passe `--netcdf arquivo.nc` se o NetCDF já estiver disponível. [Produto ERA5](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels) · [API histórica Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api)
+## Teste anotado
 
-O protocolo e as decisões de interpretação constam do [relatório técnico](RELATORIO.md). O catálogo e as somas SHA-256 dos modelos de partida estão em [modelos.json](modelos.json).
+Use PNGs binários de mesma largura e altura da mídia orientada. Numere os quadros a partir de zero. Uma imagem avulsa usa quadro 0. Um PNG totalmente preto representa um quadro anotado sem pluma. Exemplo de manifesto:
 
-Para reeditar os painéis de melhor pareamento de caixa, rode `python casos.py --analise saida_pluma/analise`. Esses painéis usam as candidatas exportadas e identificam casos abaixo do limiar operacional.
+```json
+{
+  "origem": "Identificador da gravação, sessão e protocolo de anotação",
+  "independente_declarado": false,
+  "quadros": [{"quadro": 0, "mascara": "m001.png"}]
+}
+```
+
+Passe `--anotacoes manifesto.json` ou configure `PLUMA_ANOTACOES`. Em lote, use `PLUMA_ANOTACOES_JSON` com um caminho por entrada. Declare independência somente quando a gravação, a sessão e as anotações estiverem reservadas e sem sobreposição com o treino. A verificação por SHA-256 detecta cópias idênticas. Recortes e quadros extraídos precisam ser identificados pela procedência. A versão entregue ainda carece de uma gravação independente para avaliar o modelo final.
+
+## Volume condicional
+
+Sem calibração física, o CSV informa `indeterminado_sem_calibracao` e mantém a área em px². Use `--calibracao arquivo.json` ou `PLUMA_CALIBRACAO` somente quando uma escala válida da região segmentada e uma hipótese de profundidade estiverem disponíveis. Modelo de arquivo ilustrativo, com valores fictícios:
+
+```json
+{
+  "calibracao": "Explique como a escala foi medida no plano de interesse",
+  "hipotese_geometrica": "Explique a profundidade suposta e o fator de forma",
+  "escala_m_por_px": [0.0045, 0.0050, 0.0055],
+  "profundidade_m": [0.7, 1.0, 1.3],
+  "fator_forma": [0.6, 0.8, 1.0]
+}
+```
+
+As tríades indicam mínimo, nominal e máximo. Um valor isolado mantém o parâmetro fixo. Calcula-se `V = A_px × escala² × profundidade × fator de forma`. A faixa combina os extremos dos parâmetros e representa sensibilidade às hipóteses, sem interpretação probabilística. A escala atua ao quadrado e profundidade e fator de forma atuam linearmente. O diâmetro de 20 mm da saída e a distância câmera–fonte caracterizam a montagem e são insuficientes para medir a profundidade da pluma.
+
+## Meteorologia e vista superior
+
+Para refazer o ERA5 e os cenários dos dois MOV, ative `PLUMA_ERA5_REPROCESSAR=1` e informe a pasta de originais. A consulta usa o [ERA5](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels) via Open-Meteo ou a resposta arquivada. `weather.py` também recebe um NetCDF do CDS e exporta u, v e temperatura. `cenario.py` aceita `--fontes` com JSON de lat/lon e origem por medição, além das opções de emissão, difusão e passo temporal. Os mapas de cima são cenários simulados. As frequências em pixels e a simulação em metros usam grades diferentes e carecem de calibração para uma comparação quantitativa.
+
+## Pacotes da entrega
+
+- `Pluma_Atualizada_Modelos.zip` contém código, notebook, pesos finais e cruzados, pesos de partida e registros de treino.
+- `Pluma_Atualizada_Resultados.zip` contém reanálises, painéis, máscaras, vídeos, gráficos, entradas derivadas de verificação, tabelas ERA5, cenários e relatório em PDF.
+- `Pluma_Entradas.zip` contém os MOV originais, as fotos de referência e o enunciado, acompanhados de SHA-256.

@@ -1,0 +1,67 @@
+{
+  "M1": {
+    "quadros": 669,
+    "origem": "vídeo original de treino",
+    "independente": false,
+    "sha256_midia": "38875e65321e65b5d99ef770d9ece53b83089cbc705f463f58fadfe4c99948bd",
+    "sha256_yolo": "4239098a21a02c92665236b296ed4db2cfcf63638a79a2fb5d77991e06e171f0",
+    "metodos": {
+      "YOLO+SAM": 484,
+      "cromatico_rosa": 185,
+      "sem_mascara": 0
+    },
+    "paineis": 5
+  },
+  "M2": {
+    "quadros": 467,
+    "origem": "vídeo original de treino",
+    "independente": false,
+    "sha256_midia": "c3c0cccc499ba59f2ec1f6f2fce92875c699087e6efb62c28aef579cc2879f09",
+    "sha256_yolo": "4239098a21a02c92665236b296ed4db2cfcf63638a79a2fb5d77991e06e171f0",
+    "metodos": {
+      "YOLO+SAM": 407,
+      "cromatico_rosa": 60,
+      "sem_mascara": 0
+    },
+    "paineis": 5
+  },
+  "imagem_M2": {
+    "quadros": 1,
+    "origem": "PNG do quadro 240 de M2",
+    "independente": false,
+    "sha256_midia": "c71c4464523f7d1a62cb6484579829b29ed5c329c963c71d065966e8e2db1caf",
+    "sha256_yolo": "4239098a21a02c92665236b296ed4db2cfcf63638a79a2fb5d77991e06e171f0",
+    "metodos": {
+      "YOLO+SAM": 1,
+      "cromatico_rosa": 0,
+      "sem_mascara": 0
+    },
+    "paineis": 1
+  },
+  "video_retrato_M1": {
+    "quadros": 41,
+    "origem": "recorte vertical do trecho de M1 iniciado em 7 s",
+    "independente": false,
+    "sha256_midia": "b04647a885a6d1619089b076334bd9dd839e3fee5545f985e8edb38e189c1e7e",
+    "sha256_yolo": "4239098a21a02c92665236b296ed4db2cfcf63638a79a2fb5d77991e06e171f0",
+    "metodos": {
+      "YOLO+SAM": 41,
+      "cromatico_rosa": 0,
+      "sem_mascara": 0
+    },
+    "paineis": 4
+  },
+  "fundo_M2": {
+    "quadros": 1,
+    "origem": "recorte superior esquerdo 760 × 360 do quadro 240 de M2, sem pluma",
+    "independente": false,
+    "sha256_midia": "554da9da1f092f773389a04381eeea7c85fa0461975c165233885fd523a21758",
+    "sha256_yolo": "4239098a21a02c92665236b296ed4db2cfcf63638a79a2fb5d77991e06e171f0",
+    "metodos": {
+      "YOLO+SAM": 0,
+      "cromatico_rosa": 0,
+      "sem_mascara": 1
+    },
+    "paineis": 1
+  }
+}

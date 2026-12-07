@@ -115,12 +115,14 @@ def tight(mask):
     return None if not len(x) else [int(x.min()), int(y.min()), int(x.max())+1, int(y.max())+1]
 
 
-def chroma(image):
+def chroma(image, limitar_altura=True):
     """Pseudoanotação para treinamento e controle cromático, sem SAM."""
     b, g, r = image.astype(np.int16).transpose(2, 0, 1)
     mask = ((r-g >= 16) & (b-g >= 15) & (r > 73) & (b > 75)).astype(np.uint8)
-    mask[:H//5] = 0
-    mask[H*7//10:] = 0
+    if limitar_altura:
+        height = image.shape[0]
+        mask[:height//5] = 0
+        mask[height*7//10:] = 0
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     n, labels, props, _ = cv2.connectedComponentsWithStats(mask)
     keep = np.zeros(n, dtype=bool)
@@ -135,16 +137,17 @@ def ref_mask(polygons, shape=(H, W)):
     return mask.astype(bool)
 
 
-def geometry(mask):
+def geometry(mask, scale_x=SCALE, scale_y=SCALE):
     y, x = np.nonzero(mask)
     if not len(x):
         return {}
     span_x, span_y = np.ptp(x)+1, np.ptp(y)+1
-    dx, dy = x-x.mean(), y-y.mean()
+    dx, dy = (x-x.mean())*scale_x, (y-y.mean())*scale_y
     mxx, myy, mxy = np.mean(dx*dx), np.mean(dy*dy), np.mean(dx*dy)
     eccentricity = np.hypot(mxx-myy, 2*mxy) / max(mxx+myy, 1e-10)
-    return dict(area_px2=int(len(x)*SCALE**2), largura_px=int(span_x*SCALE), altura_px=int(span_y*SCALE),
-                razao_largura_altura=float(span_x/span_y), fracao=float(len(x)/mask.size),
-                cx_px=float((x.mean()+0.5)*SCALE-0.5), cy_px=float((y.mean()+0.5)*SCALE-0.5),
+    largura, altura = span_x*scale_x, span_y*scale_y
+    return dict(area_px2=float(len(x)*scale_x*scale_y), largura_px=float(largura), altura_px=float(altura),
+                razao_largura_altura=float(largura/altura), fracao=float(len(x)/mask.size),
+                cx_px=float((x.mean()+0.5)*scale_x-0.5), cy_px=float((y.mean()+0.5)*scale_y-0.5),
                 orientacao_deg=float(np.degrees(0.5*np.arctan2(2*mxy,mxx-myy)) % 180) if eccentricity >= .1 else None,
                 anisotropia=float(eccentricity))

@@ -1,0 +1,6 @@
+quadro,t_s,motivo,arquivo,metodo_mascara,estado_yolo_sam
+0,0.0,Início registrado,000000_painel.jpg,cromatico_rosa,sem_caixa
+1,0.015,Falha de detecção ou segmentação,000001_painel.jpg,cromatico_rosa,sem_caixa
+255,8.481667,Desenvolvimento,000255_painel.jpg,YOLO+SAM,mascara
+363,12.083333,Baixo contraste local,000363_painel.jpg,YOLO+SAM,mascara
+466,15.516667,Dissipação aparente no trecho final,000466_painel.jpg,YOLO+SAM,mascara

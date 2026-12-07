@@ -34,17 +34,18 @@ def all_detections(model, images, device):
             for result in results]
 
 
-def segment(model, image, box, device):
+def segment(model, image, box, device, imgsz=None):
+    height, width = image.shape[:2]
     if box is None:
-        return np.zeros((H, W), dtype=bool)
+        return np.zeros((height, width), dtype=bool)
     x1,y1,x2,y2 = box
     margin = max(22, int(.24*max(x2-x1,y2-y1)))
     left, top = max(0,int(x1)-margin), max(0,int(y1)-margin)
-    right, bottom = min(W,int(np.ceil(x2))+margin), min(H,int(np.ceil(y2))+margin)
+    right, bottom = min(width,int(np.ceil(x2))+margin), min(height,int(np.ceil(y2))+margin)
     crop = np.ascontiguousarray(image[top:bottom, left:right])
     prompt = [x1-left,y1-top,x2-left,y2-top]
-    result = model.predict(crop, bboxes=[prompt], imgsz=CFG["sam_imgsz"], verbose=False, device=device)[0]
-    mask = np.zeros((H, W), dtype=bool)
+    result = model.predict(crop, bboxes=[prompt], imgsz=imgsz or CFG["sam_imgsz"], verbose=False, device=device)[0]
+    mask = np.zeros((height, width), dtype=bool)
     if result.masks is not None and len(result.masks.data):
         local = result.masks.data[0].cpu().numpy().astype(np.uint8)
         if local.shape != crop.shape[:2]:

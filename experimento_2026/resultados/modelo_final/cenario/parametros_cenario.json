@@ -1,0 +1,44 @@
+[
+  {
+    "seq": "M1",
+    "fonte_lat": -23.197548555970286,
+    "fonte_lon": -45.90999907790319,
+    "origem_posicao": "distância câmera–fonte e azimute nominal tratados como visada e norte verdadeiro",
+    "u10_m_s": -0.5800000000000001,
+    "v10_m_s": 1.5950000000000002,
+    "vento_origem": "ERA5 via Open-Meteo, componentes u/v diretas da API",
+    "hora_era5_utc": "2026-11-30T15:33:00+00:00",
+    "duracao_s": 22.273333,
+    "passo_emissao_s": 0.19886904464285715,
+    "emissao_ua_s": 1.0,
+    "sigma0_m": 0.5,
+    "difusividades_m2_s": [
+      0.1,
+      0.3,
+      0.8
+    ],
+    "formula": "soma q Δt exp(-r²/(2(σ₀²+2Kτ))) / (2π(σ₀²+2Kτ))",
+    "natureza": "simulação 2D condicional sem calibração pela imagem"
+  },
+  {
+    "seq": "M2",
+    "fonte_lat": -23.19777173327522,
+    "fonte_lon": -45.909937431799314,
+    "origem_posicao": "distância câmera–fonte e azimute nominal tratados como visada e norte verdadeiro",
+    "u10_m_s": -0.63,
+    "v10_m_s": 1.67,
+    "vento_origem": "ERA5 via Open-Meteo, componentes u/v diretas da API",
+    "hora_era5_utc": "2026-11-30T15:38:00+00:00",
+    "duracao_s": 15.516667,
+    "passo_emissao_s": 0.1989316282051282,
+    "emissao_ua_s": 1.0,
+    "sigma0_m": 0.5,
+    "difusividades_m2_s": [
+      0.1,
+      0.3,
+      0.8
+    ],
+    "formula": "soma q Δt exp(-r²/(2(σ₀²+2Kτ))) / (2π(σ₀²+2Kτ))",
+    "natureza": "simulação 2D condicional sem calibração pela imagem"
+  }
+]

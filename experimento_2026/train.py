@@ -1,5 +1,6 @@
 """Treino cruzado por vídeo. A validação diagnóstica é sintética e separada."""
 import argparse
+import json
 import os
 from pathlib import Path
 
@@ -8,7 +9,7 @@ import numpy as np
 import torch
 from ultralytics import YOLO
 
-from core import CFG, W, H, chroma, csv_save, frames, json_save, metadata, sha, tight
+from core import CFG, H, ROOT, W, chroma, csv_save, frames, json_save, metadata, ref_mask, sha, tight
 
 
 def write_example(root, split, key, img, box, source, rows):
@@ -55,21 +56,37 @@ def synthetic(scene, idx, positive):
     return image, tight(alpha_area > .08)
 
 
-def prepare(data, dest, seq, rows_meta):
-    hold = "M2" if seq == "M1" else "M1"
-    root = (dest / "datasets" / f"treino_{seq}").resolve()
+def examples(data, root, seq, rows_meta, supervised=False):
     rows = []
     count = next(r["quadros"] for r in rows_meta if r["sequencia"] == seq)
-    indexes = list(range(0, count, CFG["train_step"]))
+    manual = {}
+    if supervised:
+        content = json.loads((ROOT / "referencia.json").read_text(encoding="utf-8"))
+        manual = {int(index): polygons for index, (_, polygons) in content["anotacoes"][seq].items()}
+    step = 24 if supervised else CFG["train_step"]
+    indexes = sorted(set(range(0, count, step)) | manual.keys())
     for i, image in frames(data / CFG["data"][seq]["file"], indexes):
-        box = tight(chroma(image))
-        write_example(root, "train", f"{seq}_{i:04}", image, box, "MOV/pseudocaixa cromática", rows)
-        if box:
+        box = tight(ref_mask(manual[i])) if i in manual else tight(chroma(image))
+        source = "MOV/caixa a partir de polígono manual" if i in manual else "MOV/pseudocaixa cromática"
+        if box or not supervised:
+            write_example(root, "train", f"{seq}_{i:04}", image, box, source, rows)
+        if box and (not supervised or i % (step * 4) == 0):
             # M2 tem fumaça no terço superior. Nesse ângulo, use a faixa à esquerda da fonte.
             negative = image[:H//3] if seq=="M1" else image[:,:W*35//100]
             neg = cv2.resize(negative, (W//2,H//2), interpolation=cv2.INTER_AREA)
             region = "superior" if seq=="M1" else "esquerdo"
             write_example(root, "train", f"{seq}_{i:04}_neg", neg, None, f"recorte {region} do MOV de treino", rows)
+    return rows
+
+
+def prepare(data, dest, seq, rows_meta):
+    final = seq == "final"
+    sources = list(CFG["data"]) if final else [seq]
+    hold = [] if final else [s for s in CFG["data"] if s not in sources]
+    root = (dest / "datasets" / f"treino_{seq}").resolve()
+    rows = []
+    for source in sources:
+        rows.extend(examples(data, root, source, rows_meta, supervised=final))
     for scene in (1, 2, 3):
         for i in range(8):
             image, box = synthetic(scene, i, i >= 2)
@@ -77,8 +94,10 @@ def prepare(data, dest, seq, rows_meta):
     csv_save(dest / f"manifesto_treino_{seq}.csv", rows)
     cfg = root / "pluma.yaml"
     cfg.write_text(f"path: '{root.as_posix()}'\ntrain: images/train\nval: images/val\nnames: [pluma]\n", encoding="utf-8")
-    json_save(dest / f"divisao_{seq}.json", {"treino": [seq], "validacao_diagnostica": ["S1", "S2", "S3"],
-                                            "teste_experimental": [hold], "selecao_checkpoint": "last, épocas fixas"})
+    json_save(dest / f"divisao_{seq}.json", {"treino": sources, "validacao_diagnostica": ["S1", "S2", "S3"],
+                                            "teste_experimental": hold, "selecao_checkpoint": "last, épocas fixas",
+                                            "passo_original": 24 if final else CFG["train_step"],
+                                            "anotacoes_manuais_usadas_no_treino": final})
     return cfg
 
 
@@ -88,7 +107,7 @@ def main():
     parser.add_argument("--assets", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--device", default="cpu")
-    parser.add_argument("--fold", nargs="+", choices=["M1","M2"], default=["M1","M2"])
+    parser.add_argument("--fold", nargs="+", choices=["M1","M2","final"], default=["M1","M2"])
     args = parser.parse_args()
     os.environ.setdefault("YOLO_CONFIG_DIR", str((args.out / "ultralytics").resolve()))
     torch.set_num_threads(CFG["threads"])
@@ -108,7 +127,10 @@ def main():
         last = run_dir / run_name / "weights" / "last.pt"
         json_save(run_dir / run_name / "pesos.json", {"inicial": start.name, "sha256_inicial": sha(start),
                                                      "selecionado": last.name, "sha256_final": sha(last),
-                                                     "epocas": CFG["epochs"], "device": args.device})
+                                                     "epocas": CFG["epochs"], "device": args.device,
+                                                     "sha256_fontes_treino": {
+                                                         r["sequencia"]:r["sha256"] for r in rows
+                                                         if seq=="final" or r["sequencia"]==seq}})
 
 
 if __name__ == "__main__":
