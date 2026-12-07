@@ -1,2 +1,0 @@
-quadro,t_s,metodo_mascara,estado_yolo_sam,confianca_yolo,caixa_yolo_px,contraste_cinza_abs,area_px2,largura_px,altura_px,razao_largura_altura,fracao,cx_px,cy_px,orientacao_deg,anisotropia,estado_volume,dx_px,dy_px,deslocamento_px,taxa_px_s,area_m2_condicional,volume_m3_nominal
-0,0.0,YOLO+SAM,mascara,0.8132156133651733,"[871.8623046875, 239.21961975097656, 1920.0, 613.8739624023438]",4.0,205784.0,1050.0,270.0,3.888888888888889,0.09923996913580246,1457.8969599191385,394.5588189557983,176.66184336192512,0.9107402237123825,indeterminado_sem_calibracao,,,,,,

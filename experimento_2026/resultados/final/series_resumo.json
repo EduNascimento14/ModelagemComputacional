@@ -1,0 +1,90 @@
+[
+  {
+    "seq": "M1",
+    "quadros": 669,
+    "mascaras": 669,
+    "ausentes": 0,
+    "duracao_pts_s": 22.273333,
+    "metodos": {
+      "cor+SAM": 669
+    },
+    "area_px2": {
+      "mediana": 23496.0,
+      "min": 1516.0,
+      "max": 65040.0
+    },
+    "largura_px": {
+      "mediana": 340.0,
+      "min": 68.0,
+      "max": 434.0
+    },
+    "altura_px": {
+      "mediana": 112.0,
+      "min": 28.0,
+      "max": 178.0
+    },
+    "fracao": {
+      "mediana": 0.011331018518518518,
+      "min": 0.0007310956790123457,
+      "max": 0.03136574074074074
+    },
+    "deslocamento_px": {
+      "mediana": 2.0132762685247156,
+      "min": 0.018848866427840342,
+      "max": 26.22453230160397
+    },
+    "taxa_px_s": {
+      "mediana": 60.39889204466127,
+      "min": 0.5654716475516434,
+      "max": 786.7438364865088
+    },
+    "dx_extremos_px": 29.94461158893887,
+    "dy_extremos_px": -17.318102548287243,
+    "desloc_extremos_px": 34.59185509748509,
+    "passos_validos": 668
+  },
+  {
+    "seq": "M2",
+    "quadros": 467,
+    "mascaras": 467,
+    "ausentes": 0,
+    "duracao_pts_s": 15.516667,
+    "metodos": {
+      "cor+SAM": 467
+    },
+    "area_px2": {
+      "mediana": 165652.0,
+      "min": 332.0,
+      "max": 430224.0
+    },
+    "largura_px": {
+      "mediana": 1008.0,
+      "min": 20.0,
+      "max": 1140.0
+    },
+    "altura_px": {
+      "mediana": 298.0,
+      "min": 26.0,
+      "max": 644.0
+    },
+    "fracao": {
+      "mediana": 0.07988618827160494,
+      "min": 0.00016010802469135801,
+      "max": 0.20747685185185186
+    },
+    "deslocamento_px": {
+      "mediana": 23.09080932832873,
+      "min": 0.3897785796568791,
+      "max": 267.8886620036292
+    },
+    "taxa_px_s": {
+      "mediana": 692.7207393350624,
+      "min": 11.693474324449987,
+      "max": 8036.740227511405
+    },
+    "dx_extremos_px": 268.7619524049077,
+    "dy_extremos_px": 64.29321672039214,
+    "desloc_extremos_px": 276.3450827801232,
+    "passos_validos": 466
+  }
+]

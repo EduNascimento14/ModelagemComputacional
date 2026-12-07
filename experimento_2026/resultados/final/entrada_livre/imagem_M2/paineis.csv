@@ -1,0 +1,2 @@
+quadro,t_s,motivo,arquivo,metodo_mascara,estado_yolo_sam
+0,0.0,Análise da imagem,000000_painel.jpg,YOLO+SAM,mascara

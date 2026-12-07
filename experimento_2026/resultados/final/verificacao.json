@@ -1,0 +1,67 @@
+{
+  "midias": {
+    "M1": {
+      "origem": "Primeira medicao.mov",
+      "sha256": "38875e65321e65b5d99ef770d9ece53b83089cbc705f463f58fadfe4c99948bd",
+      "quadros": 669,
+      "metodos": {
+        "YOLO+SAM": 0,
+        "cor+SAM": 669,
+        "cromatico_rosa": 0,
+        "sem_mascara": 0
+      },
+      "independente": false,
+      "notebook_entrada_livre": false
+    },
+    "M2": {
+      "origem": "Segunda medicao.mov",
+      "sha256": "c3c0cccc499ba59f2ec1f6f2fce92875c699087e6efb62c28aef579cc2879f09",
+      "quadros": 467,
+      "metodos": {
+        "YOLO+SAM": 0,
+        "cor+SAM": 467,
+        "cromatico_rosa": 0,
+        "sem_mascara": 0
+      },
+      "independente": false,
+      "notebook_entrada_livre": false
+    },
+    "imagem_M2": {
+      "origem": "M2_quadro_0240.png",
+      "sha256": "c71c4464523f7d1a62cb6484579829b29ed5c329c963c71d065966e8e2db1caf",
+      "quadros": 1,
+      "metodos": {
+        "YOLO+SAM": 1,
+        "cor+SAM": 0,
+        "cromatico_rosa": 0,
+        "sem_mascara": 0
+      },
+      "independente": false,
+      "notebook_entrada_livre": true
+    },
+    "video_retrato_M1": {
+      "origem": "M1_recorte_retrato.mp4",
+      "sha256": "b04647a885a6d1619089b076334bd9dd839e3fee5545f985e8edb38e189c1e7e",
+      "quadros": 41,
+      "metodos": {
+        "YOLO+SAM": 41,
+        "cor+SAM": 0,
+        "cromatico_rosa": 0,
+        "sem_mascara": 0
+      },
+      "independente": false,
+      "notebook_entrada_livre": true
+    }
+  },
+  "crc_zip": "Verificar contra SHA256SUMS.txt do pacote.",
+  "verificacoes": [
+    "Máscaras 0/255 e área/fração de cada quadro",
+    "PTS e passos",
+    "Registro e contagens de ocupação",
+    "Contagem dos MP4",
+    "Cenários não negativos e integral do traçador",
+    "Volume condicional com parâmetros artificiais",
+    "Kernel Jupyter local em imagem e vídeo sem treino",
+    "Mesmo resultado original na comparação de super-resolução"
+  ]
+}

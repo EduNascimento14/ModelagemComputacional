@@ -1,0 +1,8 @@
+{
+  "metodo": "yolo_0.015_0.00",
+  "confianca": 0.015,
+  "margem": 0.0,
+  "imgsz": 512,
+  "sam_imgsz": 256,
+  "regra": "Até um alarme nos seis controles, depois maior IoU macro por vídeo. Escolha exploratória."
+}

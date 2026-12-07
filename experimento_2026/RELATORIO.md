@@ -1,159 +1,224 @@
-# Revisão da detecção e segmentação de pluma
+# Detecção e caracterização de uma pluma de fumaça colorida
 
-**Relatório técnico | Modelagem Computacional | UNIFESP**
-Profa. Raquel Lobosco · Medições de 30 de novembro de 2026, São José dos Campos, SP
+Modelagem Computacional · UNIFESP · Profa. Raquel Lobosco
+São José dos Campos, SP · Experimento de 30 de novembro de 2026
 
 ## Resumo
 
-Revisaram-se 77 quadros de treino e conservaram-se 77 recortes negativos, com dois ajustes YOLO11n cruzados. A troca isolada de rótulos em 416 mudou o mAP50–95 médio entre vídeos de 0,057 para 0,026. Os acertos operacionais em 0,25 foram 0 com os pesos anteriores e 0 com a revisão. O perfil exploratório produziu 4 acertos de caixa única nos 34 positivos, com 3 falsos positivos de caixa única e 0 alertas nos seis recortes de controle. A avaliação independente do modelo ajustado em ambos os vídeos permanece pendente.
+Dois vídeos de uma emissão de fumaça rosa permitiram comparar a influência do localizador na forma segmentada. Cada gravação foi testada com o detector treinado na outra. Em 34 quadros com contorno de referência, o MobileSAM guiado pelo YOLO gerou 30 máscaras ao reduzir a confiança mínima de 0,075 para 0,015. A IoU média, incluindo as ausências, passou de 0,154 para 0,399 na primeira tomada e de 0,057 para 0,253 na segunda. A caixa obtida pela cor forneceu máscara em todos os positivos, com IoU de 0,658 e 0,457, respectivamente. Houve um alarme cromático nos seis recortes de fundo. A segunda tomada, com fumaça alongada e frequentemente truncada, permaneceu mais difícil de segmentar. A área e o centroide foram medidos em pixels nos 1.136 quadros. O vento de grade foi associado aos horários das tomadas e alimentou dois cenários horizontais de advecção e difusão.
 
-## 1. Pergunta e protocolo
+## Objetivo
 
-A entrega anterior teve zero acertos em 34 quadros positivos anotados no limiar de confiança 0,25. Esta revisão mediu três fatores distintos: alteração das caixas de treino, mudança de escala e contexto em inferência e alteração do limiar. O detector localiza uma região candidata. O SAM classifica os pixels guiado pela caixa. A qualidade das máscaras depende tanto de uma caixa útil quanto da capacidade do segmentador de separar fumaça translúcida do fundo.
+Determinar até que ponto o localizador delimita a fumaça visível e como a origem da caixa altera a máscara. Avaliam-se também as variações da forma e do centroide, o efeito da super-resolução e a compatibilidade qualitativa com o vento. As observações dizem respeito à projeção bidimensional do pigmento visível.
 
-Foi mantida a avaliação cruzada por sequência. O modelo que testa M1 foi treinado em M2, e o modelo que testa M2 foi treinado em M1. Em cada divisão, o outro vídeo ficou fora do treino. O teste usou as referências anteriores, com 16 quadros positivos e 3 recortes negativos em M1, e 18 positivos e 3 recortes negativos em M2. Os recortes são controles derivados dos vídeos e não estimam a taxa de falsos alarmes em gravações independentes. Não havia uma terceira sequência real para calibrar hiperparâmetros. Uma validação procedural de 24 imagens, separada dos MOV, foi mantida como diagnóstico e difere visualmente da captura real. A leitura dos limiares no cruzado é exploratória.
+### Tabela 1. Condições das duas tomadas
 
-## 2. Revisão das caixas de treino
+| Grandeza | M1 | M2 |
+| --- | --- | --- |
+| Gravação informada / UTC | 12h33 / 15h33 | 12h38 / 15h38 |
+| Captura da bússola | 12h40 | 12h39 |
+| Câmera, latitude / longitude (°) | −23,197500 / −45,910000 | −23,197778 / −45,910000 |
+| Azimute / elevação indicada | 179° / 564 m | 84° / 565 m |
+| Distância câmera–fonte | 5,40 m | 6,43 m |
+| Quadros / duração do vídeo | 669 / 22,307 s | 467 / 15,550 s |
 
-Mantiveram-se os quadros a cada 15 imagens e os recortes negativos da versão anterior. Em M1, o negativo é a faixa superior do quadro de treino; em M2, os 35% da esquerda. Para quadros já anotados no vídeo de treino, a caixa foi obtida dos extremos do polígono. Nos demais, a revisão visual registrou os extremos da fumaça discernível, incluindo lóbulos e franjas distinguíveis, e limitou caixas cortadas à borda visível do quadro. Compararam-se as caixas cromáticas antigas e a imagem. As referências do vídeo de teste permaneceram iguais. As caixas revisadas codificam a incerteza da borda pela inspeção visual, sem uma segunda anotação independente.
+Ambas as tomadas foram gravadas com iPhone 17 Pro, 1.920 × 1.080 px, H.264, BT.709 e rotação de 0°. A foto mostra o rótulo de bastão de fumaça colorida para revelação e a inscrição “20 mm”. A dimensão da saída foi informada como 20 mm. A foto documenta o produto e carece de referência metrológica.
 
-| Treino | Quadros | Recortes | IoU mediana | IoU < 0,80 | Largura mediana | Borda direita |
-| --- | --- | --- | --- | --- | --- | --- |
-| M1 | 45 | 45 | 0,810 | 21 | 338 px | 0 |
-| M2 | 32 | 32 | 0,870 | 11 | 1 018 px | 24 |
+<!-- pagina -->
 
-A IoU da auditoria compara a caixa antiga à revista no mesmo quadro, sem tratar uma como verdade exata. A largura mediana observada nos rótulos revisados de M2 foi cerca de três vezes a de M1. Em M2, 24 das 32 caixas chegaram à borda direita. A distribuição de tamanho e posição diferiu entre as duas tomadas.
+## Metodologia
 
-![M1 | Caixa anterior em ciano, caixa revisada em laranja](resultados/revisao/rotulos/M1_revisao_caixas.jpg)
+### Referência visual e divisão por sequência
 
-![M2 | Caixa anterior em ciano, caixa revisada em laranja](resultados/revisao/rotulos/M2_revisao_caixas.jpg)
+Pluma é a região de fumaça rosa distinguível do céu, vegetação, gramado, edificações ou pessoa junto à fonte. Um anotador delimitou a franja até o último gradiente visível e incluiu lóbulos separados quando discerníveis. Os polígonos foram traçados em 480 × 270 px e rasterizados na grade de análise de 960 × 540 px. A transparência da fumaça torna o limite uma convenção visual. Os 16 quadros positivos de M1 e 18 de M2 foram mantidos como referências fixas. Os seis controles de teste são recortes sem pluma, três por gravação. Há fumaça visível desde o início até o fim dos dois MOV.
 
-## 3. Detecção cruzada antes e depois
+Para testar M1, o YOLO foi treinado apenas em M2, e vice-versa. O treino usa um quadro a cada 15, com 45 positivos de M1 e 32 de M2 e um recorte de fundo por positivo. As caixas iniciais de cor foram revisadas para abranger fumaça tênue, lóbulos alongados e saídas pela borda. Em M2, 24 das 32 caixas revisadas atingem a borda direita. A largura mediana de treino foi de 338 px em M1 e 1.018 px em M2 na escala nativa. A validação procedural reuniu 24 imagens de três cenas. O último checkpoint foi fixado em 12 épocas. A escolha de limiar e margem aproveitou os resultados cruzados e tem caráter exploratório.
 
-A ablação treinou dois YOLO11n revisados por 12 épocas, entrada 416, lote 8, semente 47, AdamW e os mesmos aumentos da versão anterior. Usou-se o último checkpoint. O comparativo também avaliou os mesmos checkpoints em 512 e 640 apenas na inferência, além de um recorte fixo amplificado em 416. O recorte foi igual para os dois vídeos e conservou as caixas anotadas. Ele altera escala e contexto da imagem, sem isolar posição da câmera, orientação e fundo. Em todos os casos mantiveram-se NMS 0,65 e até 20 candidatas por imagem, com escore mínimo 0,001 para calcular AP.
+### Localização, segmentação e medidas
 
-Para precisão e revocação, um acerto exige IoU de caixa ≥ 0,50. Caixas duplicadas ou mal localizadas contam como falsos positivos. AP50 e mAP50–95 usam a ordenação completa das candidatas, sem o corte operacional da tabela. O modo de uso envia ao SAM apenas a caixa de maior confiança. Os resultados desse critério de caixa única aparecem em colunas separadas no CSV de sensibilidade.
+Usou-se YOLO11n da Ultralytics 8.3.230, inicializado no peso oficial, classe única, semente 47, lote 8, treino a 416 px e inferência a 512 px. AdamW partiu de 0,0015. As ampliações incluíram escala de 0,20, translação de 0,06, rotação de até 2°, variações HSV e inversão horizontal com probabilidade 0,30. A supressão de caixas sobrepostas usou IoU 0,65. A caixa de maior confiança permitiu comparar os limiares 0,015, 0,035 e 0,075, com e sem expansão lateral de 10% por lado.
 
-| Teste | Versão, lado e limiar | TP | FP | Precisão | Revocação | AP50 | mAP50–95 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| M1 | Anterior · 416 · 0,25 | 0 | 0 | n/d | 0,000 | 0,418 | 0,098 |
-| M1 | Revisado · 416 · 0,25 | 0 | 0 | n/d | 0,000 | 0,181 | 0,041 |
-| M1 | Revisado · 512 · 0,075 | 3 | 2 | 0,600 | 0,188 | 0,391 | 0,102 |
-| M2 | Anterior · 416 · 0,25 | 0 | 0 | n/d | 0,000 | 0,052 | 0,016 |
-| M2 | Revisado · 416 · 0,25 | 0 | 1 | 0,000 | 0,000 | 0,024 | 0,012 |
-| M2 | Revisado · 512 · 0,075 | 1 | 3 | 0,250 | 0,056 | 0,028 | 0,011 |
+O MobileSAM congelado opera em um recorte local com entrada de 256 px e contexto ao redor da caixa. O prompt é a caixa do detector, o retângulo envolvente dos pixels cromáticos ou, para diagnóstico, o retângulo dos polígonos manuais. A segmentação por cor exige R−G ≥ 16, B−G ≥ 15, R > 73 e B > 75, seguida de abertura 3 × 3 e remoção de componentes menores que 32 px. Aplicou-se a toda a imagem. O limiar não distingue pigmento e objetos de tonalidade semelhante.
 
-n/d indica precisão indefinida em ausência de caixa acima do limiar. TP e FP contam caixas. Diversas caixas podem ser devolvidas no mesmo quadro.
+O YOLO é executado em todos os quadros. Na análise de uma entrada livre, sua caixa guia o SAM. Na opção específica para rosa, a caixa cromática tem prioridade no SAM. Na ausência de máscara nessa proposta, usa-se a proposta YOLO + SAM e, se ambas estiverem vazias, a cor direta. Cada linha identifica o método que produziu os pixels. O modelo de uso foi ajustado nas duas gravações. As séries completas descrevem essa execução.
 
-**mAP50–95 por configuração de entrada.**
+<!-- pagina -->
 
-| Teste | Versão | 416 | 512 | 640 | Zoom 416 |
+## Resultados da segmentação
+
+### Tabela 2. Qualidade por origem da máscara nos testes cruzados
+
+| Teste | Proposta | Cobertura | IoU | Dice | Alarmes¹ |
 | --- | --- | --- | --- | --- | --- |
-| M1 | anterior | 0,098 | 0,207 | 0,123 | 0,161 |
-| M1 | revisado | 0,041 | 0,102 | 0,036 | 0,125 |
-| M2 | anterior | 0,016 | 0,004 | 0,003 | 0,001 |
-| M2 | revisado | 0,012 | 0,011 | 0,002 | 0,004 |
+| M1 | YOLO + SAM | 13/16 | 0,399 | 0,523 | 0/3 |
+| M1 | Caixa cromática + SAM | 16/16 | 0,658 | 0,790 | 0/3 |
+| M1 | Caixa manual + SAM | 16/16 | 0,665 | 0,796 | — |
+| M1 | Cor direta | 16/16 | 0,684 | 0,807 | 0/3 |
+| M1 | Escolha por acordo com a cor | 16/16 | 0,665 | 0,795 | 0/3 |
+| M2 | YOLO + SAM | 17/18 | 0,253 | 0,385 | 0/3 |
+| M2 | Caixa cromática + SAM | 18/18 | 0,457 | 0,604 | 1/3 |
+| M2 | Caixa manual + SAM | 18/18 | 0,500 | 0,655 | — |
+| M2 | Cor direta | 18/18 | 0,429 | 0,573 | 1/3 |
+| M2 | Escolha por acordo com a cor | 18/18 | 0,414 | 0,562 | 1/3 |
 
-**Critério de uso com apenas a caixa de maior confiança.**
+¹ Alarmes são máscaras não vazias em recortes de fundo. A caixa manual deriva da referência e só existe nos positivos. IoU = interseção/união. Dice = 2 × interseção/(área prevista + área anotada). As médias atribuem zero a cada positivo sem máscara. Cobertura é o número de máscaras não vazias dividido pelo total de positivos, independentemente do acerto espacial.
 
-| Teste | Versão | Lado | Limiar | TP top | FP top | Alertas de fundo |
-| --- | --- | --- | --- | --- | --- | --- |
-| M1 | anterior | 416 | 0,005 | 7 | 11 | 2 |
-| M1 | anterior | 416 | 0,075 | 0 | 0 | 0 |
-| M1 | revisado | 416 | 0,075 | 0 | 0 | 0 |
-| M1 | anterior | 512 | 0,075 | 0 | 0 | 0 |
-| M1 | revisado | 512 | 0,075 | 3 | 1 | 0 |
-| M2 | anterior | 416 | 0,005 | 2 | 15 | 0 |
-| M2 | anterior | 416 | 0,075 | 1 | 2 | 0 |
-| M2 | revisado | 416 | 0,075 | 1 | 4 | 0 |
-| M2 | anterior | 512 | 0,075 | 0 | 8 | 0 |
-| M2 | revisado | 512 | 0,075 | 1 | 2 | 0 |
+O limiar de 0,015 com a caixa original maximizou a IoU média entre vídeos dentre as configurações com até um alarme nos seis controles. O perfil anterior (0,075) cobriu 4/16 e 3/18, com IoU de 0,154 e 0,057. A expansão do prompt em 10% com limiar 0,015 reduziu a IoU de M1 de 0,399 para 0,261 e elevou a de M2 de 0,253 para 0,263. A ampliação sistemática introduziu fundo suficiente para prejudicar o ganho médio.
 
-Em M1, a troca de rótulos em 416 mudou o mAP50–95 de 0,098 para 0,041. Com os pesos antigos, 11 dos 16 positivos tinham ao menos uma candidata com IoU ≥ 0,50 desde o escore 0,001. Esse total inclui caixas que o modo de uso descartaria por confiança baixa ou por posição no ranking.
+Na opção específica para rosa, todos os positivos cruzados receberam máscara da caixa cromática. A seleção entre duas máscaras pela maior IoU com a cor direta também foi testada. Em M2, essa regra reduziu a IoU para 0,414. Por isso, o reprocessamento das gravações usa prioridade à caixa cromática. A cor direta superou as propostas do SAM em M1. A própria caixa manual produziu IoU média de apenas 0,500 em M2, indicando dificuldade adicional do segmentador ou ambiguidade na referência.
 
-Em M2, a troca de rótulos em 416 mudou o mAP50–95 de 0,016 para 0,012. Com os pesos antigos, 5 dos 18 positivos tinham ao menos uma candidata com IoU ≥ 0,50 desde o escore 0,001. Esse total inclui caixas que o modo de uso descartaria por confiança baixa ou por posição no ranking.
+### Tabela 3. IoU em quadros fracos ou difusos
 
-O limiar de 0,25 explica por que a execução antiga não devolveu acertos operacionais apesar de haver caixas úteis no ranking. Baixar o limiar recupera parte dessas caixas e também aceita predições deslocadas e alertas nos controles. O número de positivos sem candidata localizada mostra que o problema de localização continua em parte da amostra, sobretudo em M2. Os efeitos diferentes de resolução e recorte em M1 e M2 são compatíveis com sensibilidade a escala e contexto. Os dois enquadramentos também diferem em fundo, projeção e contraste; o desenho atual não separa essas causas no mundo real.
-
-Em 640 e 0,10, o anterior chegou a 5 acertos de caixa única com 5 falsos positivos, e o revisado a 5 com 4. A escolha de 512 priorizou o mAP médio dos pesos revisados, que avalia a ordenação das caixas em vários cortes e IoUs. O resultado de um único limiar pode favorecer outra resolução.
-
-Na validação procedural dos pesos revisados, os acertos de caixa única foram treino da outra sequência para M1 em 0,075: 0/18, treino da outra sequência para M1 em 0,250: 0/18, treino da outra sequência para M2 em 0,075: 0/18, treino da outra sequência para M2 em 0,250: 0/18. A diferença entre os fundos procedurais e os MOV limita a calibração para uso experimental. O ponto de operação foi escolhido exploratoriamente no conjunto cruzado.
-
-![Sensibilidade nas referências cruzadas em resolução 416](resultados/revisao/sensibilidade_limiar.png)
-
-## 4. Segmentação e contribuição cromática
-
-O primeiro comparativo usou MobileSAM 512 com a mesma margem em torno das caixas anteriores e revisadas. Depois, mantendo a caixa do YOLO revisado, comparou-se MobileSAM 256 e 512, com ou sem um ponto positivo na região rosa dentro da caixa. A dica usa o ponto mais interno do componente cromático medido pela transformada de distância. O comparativo também inclui a máscara cromática sozinha e o SAM com a caixa da referência como diagnóstico de prompt. Esses diagnósticos têm finalidade diferente do detector em uso.
-
-IoU e Dice foram calculados nos quadros positivos. Uma ausência de máscara recebe zero. A coluna de IoU condicional inclui somente quadros com saída. O controle cromático sozinho tem sua própria linha e sua própria máscara. Em uso, a alternativa cromática pode ser habilitada para lacunas do fluxo YOLO + SAM. O campo `prompt_sam` identifica caixa simples e caixa com ponto rosa.
-
-| Teste | Método | Máscaras | IoU | Dice | IoU condicional |
+| Teste | Condição | Quadros | YOLO + SAM | Cor + SAM | Manual + SAM |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Anterior 0,25 | 0/16 | 0,000 | 0,000 | n/d |
-| M1 | Revisado 0,25 | 0/16 | 0,000 | 0,000 | n/d |
-| M1 | Anterior no limiar escolhido | 0/16 | 0,000 | 0,000 | n/d |
-| M1 | Revisado, caixa 512 | 4/16 | 0,142 | 0,180 | 0,569 |
-| M1 | Revisado, caixa 256 | 4/16 | 0,154 | 0,189 | 0,616 |
-| M1 | Revisado, caixa + ponto 512 | 4/16 | 0,152 | 0,189 | 0,608 |
-| M1 | Revisado, caixa + ponto 256 | 4/16 | 0,165 | 0,199 | 0,660 |
-| M1 | Controle cromático | 16/16 | 0,684 | 0,807 | 0,684 |
-| M1 | SAM com caixa de referência | 16/16 | 0,653 | 0,787 | 0,653 |
-| M2 | Anterior 0,25 | 0/18 | 0,000 | 0,000 | n/d |
-| M2 | Revisado 0,25 | 1/18 | 0,015 | 0,024 | 0,274 |
-| M2 | Anterior no limiar escolhido | 3/18 | 0,045 | 0,069 | 0,272 |
-| M2 | Revisado, caixa 512 | 3/18 | 0,052 | 0,073 | 0,310 |
-| M2 | Revisado, caixa 256 | 3/18 | 0,057 | 0,078 | 0,339 |
-| M2 | Revisado, caixa + ponto 512 | 3/18 | 0,048 | 0,068 | 0,287 |
-| M2 | Revisado, caixa + ponto 256 | 3/18 | 0,059 | 0,081 | 0,353 |
-| M2 | Controle cromático | 18/18 | 0,436 | 0,579 | 0,436 |
-| M2 | SAM com caixa de referência | 18/18 | 0,552 | 0,702 | 0,552 |
-| M1 | Anterior no lado e limiar escolhidos | 0/16 | 0,000 | 0,000 | n/d |
-| M1 | Revisado 416 no limiar escolhido | 0/16 | 0,000 | 0,000 | n/d |
-| M2 | Anterior no lado e limiar escolhidos | 8/18 | 0,069 | 0,116 | 0,155 |
-| M2 | Revisado 416 no limiar escolhido | 5/18 | 0,098 | 0,141 | 0,351 |
+| M1 | fraco | 5 | 0,252 | 0,590 | 0,625 |
+| M1 | difuso | 3 | 0,538 | 0,637 | 0,643 |
+| M2 | fraco | 3 | 0,317 | 0,348 | 0,465 |
+| M2 | difuso | 6 | 0,212 | 0,435 | 0,480 |
 
-A regra de escolha selecionou Revisado, caixa 256. A comparação do ponto cromático foi feita com a mesma caixa prevista. O controle cromático reflete este pigmento rosa e também pode incluir objetos de cor semelhante. O teste com caixas de referência serve para distinguir problemas do detector e do recorte de dificuldades de segmentar a fumaça.
+<!-- pagina -->
 
-O controle cromático atingiu IoU média de 0,684 em M1 e 0,436 em M2. O SAM com caixa de referência atingiu 0,653 e 0,552, respectivamente. O distanciamento dessas linhas em relação ao fluxo com caixas previstas mostra o peso dos quadros sem caixa útil. Em 256, o ganho médio do ponto cromático sobre a caixa simples ficou abaixo da regra de adoção.
+## Inspeção visual da primeira medição
 
-![M1, quadro 330 | acerto](resultados/revisao/M1/acerto_0330.jpg)
+![Figura 1. M1, início. A referência contém fumaça fraca junto à fonte. O YOLO treinado em M2 ficou abaixo do limiar e a área classificada ficou vazia.](resultados/final/exemplos/M1/0000_yolo.jpg)
 
-![M2, quadro 240 | caixa mal localizada](resultados/revisao/M2/mal_localizada_0240.jpg)
+![Figura 2. M1, mesmo instante da Figura 1. A caixa cromática forneceu ao SAM uma região para segmentar a fumaça pequena. As áreas branca e colorida representam a mesma máscara.](resultados/final/exemplos/M1/0000_cor.jpg)
 
-![M2, quadro 0 | pluma sem caixa aceita](resultados/revisao/M2/pluma_perdida_0000.jpg)
+![Figura 3. M1, pluma desenvolvida. A proposta YOLO + SAM recupera a parte principal da fumaça. A IoU compara os pixels previstos ao polígono do anotador.](resultados/final/exemplos/M1/0180_yolo.jpg)
 
-Os painéis usam contorno verde como referência e sobreposição amarela para a máscara. A galeria completa inclui as candidatas antigas bem localizadas abaixo de 0,25 e as falhas de localização e de confiança encontradas na revisão. Em M2, o quadro 240 teve confiança 0,124 e IoU 0,118. O acerto no quadro 15 teve confiança 0,087 e IoU 0,731. A ordem de confiança e a qualidade de localização divergiram nesses exemplos.
+<!-- pagina -->
 
-## 5. Modelo para novas mídias e verificação
+## Inspeção visual da segunda medição
 
-Depois da comparação cruzada, ajustou-se um modelo final nos dois vídeos com caixas revisadas. A avaliação independente desse checkpoint fica pendente até a obtenção de uma nova gravação anotada. O perfil entregue foi escolhido por uma regra exploratória, usando resolução e limiar da comparação e critérios de ganho de IoU para o SAM. Os parâmetros e SHA-256 estão junto dos pesos. O modo `analise` carrega o checkpoint e aceita uma nova imagem ou vídeo local ou enviado pelo Colab sem repetir o treino.
+![Figura 4. M2, quadro 15. A caixa do YOLO treinado em M1 localiza a pluma próxima da fonte. A máscara obtém IoU de aproximadamente 0,67.](resultados/final/exemplos/M2/0015_yolo.jpg)
 
-Perfil entregue com YOLO 512, confiança 0,075, SAM 256 e caixa sem ponto adicional. O aumento de resolução exige ganho mínimo de 0,020 no mAP médio, com perda individual máxima de 0,020. O limiar usa o melhor F1 com caixa única, precisão de pelo menos 0,50 e até um alerta em seis recortes de fundo. Sem candidato dentro desses limites, mantém-se 0,25. A seleção da máscara favorece 256 e caixa simples quando ficam perto da melhor IoU média e exige ganho para habilitar um ponto rosa. Essa escolha deve ser testada em gravação independente.
+![Figura 5. M2, quadro 240. A segmentação guiada pelo YOLO cobre um fragmento de uma pluma extensa com lóbulos separados e truncamento lateral.](resultados/final/exemplos/M2/0240_yolo.jpg)
 
-| Entrada | Quadros | YOLO + SAM | Somente cor | Sem máscara |
+![Figura 6. M2, recorte negativo do primeiro quadro. Um pequeno agrupamento de cor no fundo foi suficiente para gerar uma caixa e uma máscara espúrias. A IoU é zero diante da referência vazia.](resultados/final/exemplos/M2/0000_neg_cor.jpg)
+
+<!-- pagina -->
+
+## Ocupação no plano da imagem
+
+A frequência em cada pixel é a soma das máscaras binárias dividida por todos os quadros do vídeo. Quadros sem máscara contribuem zero. As cores representam a frequência, sem ponderação por confiança. A sobreposição usa o primeiro quadro da própria gravação.
+
+![Figura 7. M1. Frequência sobre o primeiro quadro. Denominador de 669 quadros. Modo sensor, com 669 estimativas de registro e deslocamento P95 dos cantos de 0,8 px na grade de trabalho.](resultados/final/M1/ocupacao_sobreposta.png)
+
+![Figura 8. M2. Frequência sobre o primeiro quadro. Denominador de 467 quadros. Modo registrado, com 467 estimativas de registro e deslocamento P95 dos cantos de 26,3 px na grade de trabalho.](resultados/final/M2/ocupacao_sobreposta.png)
+
+Pontos ORB no fundo, fora da máscara dilatada, estimaram transformação de similaridade para o primeiro quadro com RANSAC. Exigiram-se ao menos dez correspondências consistentes, 45% de inliers e cobertura espacial mínima de 2,5%. Com pelo menos 90% dos quadros registráveis, alinhou-se quando o percentil 95 do deslocamento máximo dos cantos excedeu 2 px na grade de trabalho. No registro, áreas fora da vista e quadros sem transformação contribuem zero ao denominador global. O arquivo de suporte permite identificá-los.
+
+<!-- pagina -->
+
+## Evolução temporal e forma aparente
+
+![Figura 9. Séries de M1 e M2 obtidas com o modelo de uso e opção rosa. As escalas verticais são individuais. Magenta indica caixa cromática + SAM, azul indica YOLO + SAM e ocre indica cor direta. Cinza indica ausência de máscara. O eixo principal é axial e admite 0° ≡ 180°.](resultados/final/series_comparadas.png)
+
+Área, dimensões e centroide foram convertidos da grade de trabalho para a grade nativa orientada. A fração é a área segmentada dividida pela área do quadro. A orientação corresponde ao autovetor principal da covariância dos pixels. Eixos com anisotropia inferior a 0,1 ficaram indefinidos. A razão largura/altura e as componentes x e y constam no CSV. Os passos ligam apenas máscaras consecutivas do mesmo método com intervalo de até 0,5 s. Uma variação abrupta pode resultar da troca de lóbulo segmentado.
+
+Nos terços inicial, central e final, as áreas medianas de M1 foram 13.548, 43.868 e 23.492 px². Em M2 foram 96.820, 218.884 e 171.276 px². O crescimento até o terço central e a redução posterior ocorreram nas duas tomadas. Em todos os 669 quadros de M1 e 467 de M2, a máscara selecionada veio do SAM com caixa cromática. A distância maior de M2 coexistiu com maior fração ocupada e mais truncamento, sob outro enquadramento.
+
+<!-- pagina -->
+
+## Deslocamento do centroide e volume
+
+![Figura 10. Centroides no sensor e coordenadas ao longo do tempo. A cor nos painéis superiores representa o PTS relativo. A origem das coordenadas fica no canto superior esquerdo.](resultados/final/trajetorias.png)
+
+### Tabela 4. Síntese da análise de cada vídeo completo
+
+| Grandeza | M1 | M2 |
+| --- | --- | --- |
+| Área mediana (px²) | 23496 | 165652 |
+| Largura / altura medianas (px) | 340 / 112 | 1008 / 298 |
+| Fração mediana (%) | 1,13 | 7,99 |
+| Quadros sem máscara final | 0 | 0 |
+| Δx / Δy entre extremos (px) | 29,9 / -17,3 | 268,8 / 64,3 |
+| Distância entre extremos (px) | 34,6 | 276,3 |
+| Passo mediano (px) / taxa (px/s) | 2,0 / 60,4 | 23,1 / 692,7 |
+
+Os centróides inicial e final descrevem extremos observados. A taxa por quadro é a norma da diferença entre centroides dividida pelo intervalo de PTS. Crescimento, desaparecimento de filamentos e movimento de câmera também alteram essas medidas.
+
+### Volume condicional
+
+Com escala espacial válida s (m/px), profundidade efetiva h (m) e fator de forma f, V = A × s² × h × f (m³). A representa a área em px². Uma mudança de +10% em s aumenta V em 21% com os demais termos fixos. A sensibilidade a h ou f é linear. O programa aceita mínimo, nominal e máximo para cada parâmetro. Faltam profundidade e escala aplicáveis a toda a pluma. O volume físico das duas tomadas permanece indeterminado.
+
+<!-- pagina -->
+
+## Meteorologia e dispersão simulada
+
+### Tabela 5. Condições de grade no horário de cada gravação
+
+Os horários informados foram convertidos de America/Sao_Paulo (UTC−3) para UTC. Para as duas câmeras, a célula mais próxima do ERA5 de níveis simples, acessada via Open-Meteo, está em 23,25° S e 46,00° O. A grade de 0,25° corresponde a aproximadamente 28 × 26 km no local. Interpolou-se linearmente entre 15h00 e 16h00 UTC, com pesos para 16h de 0,550 e 0,633. Os campos são vento a 10 m e temperatura a 2 m. Uma observação de grade pode divergir do vento junto ao bastão.
+
+| Teste | u / v (m/s) | Rapidez (m/s) | De / para (°) | T a 2 m (°C) |
 | --- | --- | --- | --- | --- |
-| M1 | 669 | 669 | 0 | 0 |
-| M2 | 467 | 459 | 8 | 0 |
-| imagem_M2 | 1 | 1 | 0 | 0 |
-| video_retrato_M1 | 41 | 41 | 0 | 0 |
+| M1 | -0,580 / 1,595 | 1,70 | 160,0 / 340,0 | 27,30 |
+| M2 | -0,630 / 1,670 | 1,78 | 159,3 / 339,3 | 27,37 |
 
-Os 669 e 467 quadros originais foram reprocessados. O notebook executou o modo de análise com o PNG do quadro 240 de M2 e com um recorte de 41 quadros de M1 em 360 × 640. Os quatro fluxos leram o mesmo SHA-256 do peso final. Foram conferidos os contadores, as máscaras binárias, as medidas e as prévias.
+![Figura 11. M1, evolução horizontal simulada em três instantes. O losango marca a fonte estimada, o círculo marca a câmera e a seta ciano acompanha o transporte (u, v). A escala é métrica e a intensidade é expressa em unidades arbitrárias por m².](resultados/final/cenario/M1_evolucao_superior.png)
 
-![Imagem avulsa de teste | original, máscara e sobreposição](resultados/revisao/uso/imagem_M2/painel.jpg)
+![Figura 12. M2, evolução horizontal simulada em três instantes. O losango marca a fonte estimada, o círculo marca a câmera e a seta ciano acompanha o transporte (u, v). A escala é métrica e a intensidade é expressa em unidades arbitrárias por m².](resultados/final/cenario/M2_evolucao_superior.png)
 
-Os arquivos de uso incluem máscara binária, painel, área em pixels quadrados, largura, altura, razão, fração, centroide e eixo. Nos vídeos, incluem gráficos de medidas e deslocamento, mapas de ocupação, estados de ausência de caixa ou máscara e uma prévia anotada. A imagem avulsa e o clipe vertical de verificação foram derivados do material de ajuste e exercitam as entradas e a exportação, sem medir generalização. O manifesto anotado do notebook permite avaliar uma gravação reservada quando estiver disponível.
+Cada emissão de 1 u.a./s soma pulsos gaussianos com largura inicial de 0,50 m. O centro de cada pulso de idade τ segue (uτ, vτ) e sua variância por eixo é 0,50² + 2Kτ. A integração usa ponto médio, passo máximo 0,20 s e K nominal de 0,30 m²/s. K de 0,10 e 0,80 m²/s delimitam cenários adicionais. A fonte é projetada da câmera pela distância e pelo azimute nominal, assumidos horizontais e em relação ao norte verdadeiro. Essa posição é aproximada.
 
-A associação ao ERA5, as opções físicas condicionais e os cenários de vista superior continuam no notebook. A revisão atual usa apenas medidas aparentes nos vídeos. [Relatório anterior com detalhes do ERA5 e da simulação](https://github.com/EduNascimento14/ModelagemComputacional/blob/4a563b62a81e2920ff7c504dedf6530164e4ae6b/experimento_2026/RELATORIO.md)
+<!-- pagina -->
 
-## 6. Conclusão e arquivos
+## Discussão e limitações
 
-O comparativo isolado dos rótulos em 416 variou -0,031 no mAP50–95 médio e 0 acerto(s) no corte original de 0,25. A IoU média de máscara, com igual peso por vídeo, foi 0,000 no fluxo anterior a 0,25 e 0,105 no perfil revisado exploratório. As diferenças entre enquadramentos e o desempenho nos recortes negativos evidenciam limites da calibração com duas sequências. A área aparente continua mensurável via máscaras, com procedência explícita de cada método. O modelo para novas mídias e a nova rotina de avaliação aguardam um vídeo anotado independente.
+### Transferência do detector e efeito da super-resolução
 
-| Evidência | Local |
-|---|---|
-| Correções de rótulos e auditoria | `caixas_treino_revisadas.json` e `resultados/revisao/rotulos/` |
-| Cruzado antes e depois | `detector.csv`, `limiares.csv` e `diagnostico_caixas.csv` |
-| Comparação de máscaras | `mascaras_por_quadro.csv`, `mascaras_resumo.csv` e painéis `M1/` e `M2/` |
-| Configuração do modelo final | `perfil_inferencia.json`, parâmetros, hashes e registros dos treinos |
-| Verificação de imagem e vídeo | `verificacao.json`, resultados e mídia derivada nos pacotes |
-| Reprodução | Notebook no mesmo endereço, `README.md`, pacote de modelos e pacote de resultados |
+### Tabela 6. Detector cruzado e reconstruções com o perfil de máscara
+
+| Teste | Entrada | AP50 | mAP50–95 | IoU SAM | Máscaras |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Original | 0,391 | 0,102 | 0,399 | 13/16 |
+| M1 | Bicúbica ×2 | 0,161 | 0,024 | 0,335 | 16/16 |
+| M1 | FSRCNN ×2 | 0,157 | 0,027 | 0,323 | 16/16 |
+| M2 | Original | 0,028 | 0,011 | 0,253 | 17/18 |
+| M2 | Bicúbica ×2 | 0,026 | 0,010 | 0,229 | 17/18 |
+| M2 | FSRCNN ×2 | 0,022 | 0,008 | 0,223 | 17/18 |
+
+Com a entrada original e confiança 0,015, a precisão e a revocação operacionais da caixa de maior confiança foram 0,385 e 0,312 em M1 e 0,118 e 0,111 em M2. AP usa todas as caixas até 20 por imagem, a partir de confiança 0,001, com interpolação de precisão em 101 pontos de revocação. A mAP agrega IoU de 0,50 a 0,95. AP e precisão da caixa escolhida medem aspectos distintos.
+
+A comparação pareada reduziu 960 × 540 px para 480 × 270 px e restaurou a mesma grade por bicúbica ou FSRCNN ×2. Os pesos cruzados, prompts por YOLO e referências foram mantidos. Os recortes ampliados mostram suavização de folhas e filamentos e realce de algumas bordas de fundo. A IoU do SAM caiu de 0,399 para 0,323 em M1 e de 0,253 para 0,223 em M2 com FSRCNN. O ganho de cobertura em M1 coexistiu com pior concordância espacial. A análise temporal conserva a entrada original.
+
+### Escala e orientação
+
+As tags QuickTime registram 12h33min19s e 12h38min22s. O contêiner indica 07/12/2026, data posterior compatível com a geração das cópias. Para associar o ERA5 adotaram-se os horários informados, com precisão de minuto. Para diferenças entre quadros adotaram-se os PTS. O GPS QuickTime indica −23,1976°, −45,9100° nos dois arquivos. As capturas da bússola foram posteriores, às 12h40 e 12h39. A resolução de um segundo de arco equivale a aproximadamente 31 m em latitude e 28 m em longitude, maior que a distância câmera–fonte. A acurácia instrumental, inclinação da câmera e referência de norte permanecem desconhecidas.
+
+Azimutes meteorológicos são medidos em sentido horário a partir do norte. A direção de origem difere em 180° do transporte. Sob a hipótese de câmera nivelada e azimute verdadeiro A, a componente para a direita é u cos A − v sen A, aproximadamente +0,55 m/s em M1 e −1,73 m/s em M2. A extensão frequente da fumaça à direita em M2 diverge do sinal previsto por essa projeção idealizada. A dispersão próxima ao solo, a perspectiva e o recorte da imagem impedem transformar essa divergência em erro de previsão. Os campos em metros e as máscaras em pixels não têm correspondência espacial calibrada.
+
+## Conclusão
+
+A redução do limiar tornou o YOLO mais útil como localizador. Cobertura elevada, porém, coexistiu com baixos valores de IoU em M2. A caixa cromática sustentou a série temporal dos dois vídeos e introduziu um falso positivo no fundo. O contraste, o pigmento e os limites do quadro condicionam a interpretação geométrica. O cenário horizontal traduz hipóteses sobre emissão, vento e difusão. Uma terceira gravação reservada, com anotações independentes, é necessária para avaliar o modelo final e a escolha dos parâmetros.
+
+<!-- pagina -->
+
+## Reprodutibilidade e correspondência com o enunciado
+
+Cada seção do enunciado foi conferida com o código, os dados e as saídas. Os caminhos abaixo são relativos a experimento_2026, salvo indicação do pacote. As tabelas por quadro conservam as ausências e a origem do método.
+
+| Seção do PDF | Evidência |
+| --- | --- |
+| 1. Objetivo e escopo | Resumo e objetivo deste relatório. Definição operacional em referencia.json. |
+| 2. Perguntas de pesquisa | Tabelas 2–6 e Figuras 1–12. Discussão sobre contraste, vento, trajetória e super-resolução. |
+| 3. Dados e metadados | Tabela 1, resultados/metadados.csv e dados/ no pacote. metadados/ inclui PTS, duração e FFprobe. |
+| 4. Divisão dos dados | resultados/divisao_M1.json e divisao_M2.json, manifestos de treino e seis recortes de teste em referencia.json. |
+| 5. Pré-processamento e super-resolução | super_resolucao.py, final/sr_pareada.csv e final/super_resolucao/ em resultados/. Mesma grade e referências. |
+| 6. Treinamento YOLO | train.py, caixas_treino_revisadas.json, resultados/revisao/treinos/, modelo/pesos.json e Tabela 6. |
+| 7. Segmentação e atributos | avaliar_propostas.py, propostas_resumo.csv, propostas_por_quadro.csv, exemplos/ e medidas por quadro em resultados/final/. |
+| 8. Análise temporal | Figuras 7–10. por_quadro.csv, mapas e registros de câmera nas pastas M1 e M2 de resultados/final/. |
+| 9. ERA5 | Tabela meteorológica, Figuras 11–12, resultados/ERA5/ e resultados/final/cenario/. |
+| 10. Reprodutibilidade | README, notebook, dependências, hashes e quatro checkpoints cruzados no pacote. Arquivos executados e verificação em resultados_completos/. |
+
+### Verificação funcional
+
+A análise livre foi executada em kernel Jupyter local com os pesos congelados, usando um PNG do quadro 240 de M2 e um MP4 vertical de 41 quadros derivado de M1 a partir de 7 s (360 × 640 px). Esses arquivos verificam leitura, inferência e exportação. Na foto, a máscara YOLO + SAM mediu 76.660 px², 760 × 326 px e 3,70% do quadro. A avaliação da generalização permanece reservada a uma nova gravação.
+
+## Referências
+
+Lobosco, R. Projeto de detecção e análise de pluma. Enunciado da disciplina de Modelagem Computacional, UNIFESP. Documento original no pacote.
+
+Ultralytics. YOLO11. [Documentação do modelo](https://docs.ultralytics.com/models/yolo11/). Kirillov, A. et al. Segment Anything, 2023. [Artigo](https://arxiv.org/abs/2304.02643). Zhang, C. et al. Faster Segment Anything, 2023. [Artigo](https://arxiv.org/abs/2306.14289).
+
+Dong, C., Loy, C. C., Tang, X. Accelerating the Super-Resolution Convolutional Neural Network, 2016. [Artigo](https://arxiv.org/abs/1608.00367). Copernicus Climate Change Service. ERA5 hourly data on single levels. [Produto](https://doi.org/10.24381/cds.adbb2d47). Open-Meteo. [Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api).

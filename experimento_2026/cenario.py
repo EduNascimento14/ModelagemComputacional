@@ -8,6 +8,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.colors import PowerNorm
 import numpy as np
 
 from core import CFG, csv_save, json_save
@@ -73,6 +74,37 @@ def scenario(seq, source, met, end, options, explicit, out):
     fig.colorbar(display,ax=axes,label="Traçador por área (unidades arbitrárias/m²)",shrink=.72)
     fig.savefig(out/f"{seq}_cenario_superior.png",dpi=160)
     plt.close(fig)
+    times=np.array([end/4,end/2,end])
+    snapshots=[]
+    for elapsed in times:
+        count=max(1,math.ceil(elapsed/options.passo))
+        step=elapsed/count
+        ages=(np.arange(count)+.5)*step
+        snapshots.append(puff_surface(ages,u,v,options.taxa,options.sigma,k_choices[1],mesh,step))
+    fig,axes=plt.subplots(1,3,figsize=(11.8,5.0),layout="constrained",sharex=True,sharey=True)
+    fig.suptitle(f"{seq} · cenário simulado | {source['local'].replace('T',' ')} (UTC−3)\n"
+                 f"Fonte estimada {lat:.5f}°, {lon:.5f}°  ·  ERA5 a 10 m  ·  K = {k_choices[1]:.2f} m²/s",fontsize=12)
+    lim=3.3*math.sqrt(options.sigma**2+2*k_choices[1]*end)
+    xlim=(min(0,u*end,-dsx)-lim,max(0,u*end,-dsx)+lim)
+    ylim=(min(0,v*end,-dsy)-lim,max(0,v*end,-dsy)+lim)
+    norm=PowerNorm(.45,vmin=0,vmax=max(f.max() for f in snapshots))
+    for ax,t,field in zip(axes,times,snapshots):
+        im=ax.pcolormesh(x,y,field,cmap="magma",norm=norm,shading="auto")
+        ax.scatter(0,0,marker="D",c="cyan",edgecolors="black",s=27,zorder=4,label="Fonte")
+        ax.scatter(-dsx,-dsy,marker="o",c="white",edgecolors="black",s=24,zorder=4,label="Câmera")
+        ax.annotate("",xy=(u*t,v*t),xytext=(0,0),arrowprops=dict(arrowstyle="-|>",color="cyan",lw=1.6))
+        ax.annotate("N",xy=(.12,.94),xytext=(.12,.73),xycoords="axes fraction",color="white",
+                    ha="center",arrowprops=dict(arrowstyle="-|>",color="white"))
+        bar=5.
+        ax.plot([xlim[0]+1,xlim[0]+1+bar],[ylim[0]+1.4]*2,color="white",lw=2)
+        ax.text(xlim[0]+1,ylim[0]+2.4,"5 m",color="white",fontsize=8)
+        ax.set(title=f"t = {t:.2f} s",aspect="equal",xlabel="Leste (m)",xlim=xlim,ylim=ylim)
+    axes[0].set_ylabel("Norte (m)")
+    axes[-1].legend(loc="upper right",fontsize=7)
+    fig.colorbar(im,ax=axes,label="Traçador (u.a./m²)",shrink=.7)
+    fig.savefig(out/f"{seq}_evolucao_superior.png",dpi=175)
+    plt.close(fig)
+    np.savez_compressed(out/f"{seq}_evolucao.npz",tempo_s=times,x_m=x,y_m=y,campos=snapshots)
     np.savez_compressed(out/f"{seq}_campos_simulados.npz",x_leste_m=x,y_norte_m=y,campos=np.asarray(fields),K=k_choices)
     return output,dict(seq=seq,fonte_lat=lat,fonte_lon=lon,origem_posicao=how,
                        u10_m_s=u,v10_m_s=v, vento_origem=met["origem"],hora_era5_utc=met["hora_utc"],

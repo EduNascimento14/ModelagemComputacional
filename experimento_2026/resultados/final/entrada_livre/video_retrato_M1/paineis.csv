@@ -1,0 +1,5 @@
+quadro,t_s,motivo,arquivo,metodo_mascara,estado_yolo_sam
+0,0.0,Início registrado,000000_painel.jpg,YOLO+SAM,mascara
+10,0.333666,Baixo contraste local,000010_painel.jpg,YOLO+SAM,mascara
+29,0.967633,Desenvolvimento,000029_painel.jpg,YOLO+SAM,mascara
+40,1.334666,Trecho final do vídeo,000040_painel.jpg,YOLO+SAM,mascara

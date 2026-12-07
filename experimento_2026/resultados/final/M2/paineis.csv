@@ -1,0 +1,6 @@
+quadro,t_s,motivo,arquivo,metodo_mascara,estado_yolo_sam
+0,0.0,Início registrado,000000_painel.jpg,cor+SAM,sem_caixa
+1,0.015,Falha de detecção ou segmentação,000001_painel.jpg,cor+SAM,sem_caixa
+216,7.181667,Desenvolvimento,000216_painel.jpg,cor+SAM,mascara
+354,11.783333,Baixo contraste local,000354_painel.jpg,cor+SAM,mascara
+466,15.516667,Dissipação aparente no trecho final,000466_painel.jpg,cor+SAM,mascara

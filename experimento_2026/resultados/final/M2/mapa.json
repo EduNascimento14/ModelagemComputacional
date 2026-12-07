@@ -1,0 +1,13 @@
+{
+  "modo": "registrado",
+  "denominador": 467,
+  "registrados": 467,
+  "p95_cantos_px_trabalho": 26.293353271484374,
+  "regra": "Registrar se ≥90% dos quadros válidos e movimento P95 dos cantos >2 px de trabalho.",
+  "ausencias": "Quadros sem máscara contribuem zero. No mapa registrado, quadros sem registro e áreas fora de campo também contribuem zero.",
+  "grade": [
+    960,
+    540
+  ],
+  "max_frequencia": 0.7066381156316917
+}

@@ -18,12 +18,14 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from ultralytics import SAM, YOLO, __version__ as ultralytics_version
 
 from analyze import iou, pink_point, segment
+from ocupacao import overlay_map
+from propostas import expandir, opcao_rosa
 from core import CFG, binary, chroma, csv_save, geometry, json_save, probe, sha, tight
 
 IMAGE_FORMATS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".heic"}
 FONT_DIR = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
 PLUME = (255, 169, 61)
-COLORS = {"YOLO+SAM": "#217089", "cromatico_rosa": "#b14972"}
+COLORS = {"YOLO+SAM": "#217089", "cor+SAM": "#a04371", "cromatico_rosa": "#b47b22"}
 
 
 def frame_rate(stream):
@@ -263,11 +265,11 @@ def record_motion(row, previous):
 
 def write_plots(rows, accum, media, out):
     times=[r["t_s"] for r in rows]
-    fig, axes=plt.subplots(6,1,figsize=(10.9,10.1),sharex=True,layout="constrained")
+    fig, axes=plt.subplots(7,1,figsize=(10.9,11.3),sharex=True,layout="constrained")
     fig.suptitle(f"{media.path.stem} | evolução por quadro",fontsize=15)
     fields=(("area_px2","Área (px²)"),("largura_px","Largura (px)"),("altura_px","Altura (px)"),
-            ("fracao","Fração do quadro"),("deslocamento_px","Deslocamento (px)"),("taxa_px_s","Taxa (px/s)"))
-    missing=np.array([r["estado_yolo_sam"]!="mascara" for r in rows])
+            ("fracao","Fração do quadro"),("orientacao_deg","Eixo axial (°)"),("deslocamento_px","Deslocamento (px)"),("taxa_px_s","Taxa (px/s)"))
+    missing=np.array([r["metodo_mascara"]=="sem_mascara" for r in rows])
     ix=np.flatnonzero(np.diff(np.r_[False,missing,False]))
     pad=(times[-1]-times[-2]) if len(times)>1 else 1.0
     edges=np.r_[times,times[-1]+pad]
@@ -279,7 +281,7 @@ def write_plots(rows, accum, media, out):
             ax.plot(times,values,color=color,lw=1.1,marker=".",ms=2,label=method)
         ax.set_ylabel(legend)
         ax.grid(alpha=.22)
-    axes[0].fill_between([],[],[],color="#91a0a7",alpha=.23,label="YOLO + SAM sem máscara")
+    axes[0].fill_between([],[],[],color="#91a0a7",alpha=.23,label="Sem máscara final")
     axes[0].legend(loc="upper right",ncols=3,frameon=False,fontsize=8.5)
     axes[-1].set_xlabel("Tempo a partir do primeiro quadro (s)")
     fig.savefig(out/"evolucao.png",dpi=150)
@@ -303,14 +305,15 @@ def write_plots(rows, accum, media, out):
     fig.savefig(out/"centroides.png",dpi=150)
     plt.close(fig)
 
-    total=accum["YOLO+SAM"]+accum["cromatico_rosa"]
+    total=sum(accum.values())
     np.savez_compressed(out/"ocupacao.npz",total=total,yolo_sam=accum["YOLO+SAM"],
-                        cromatico_rosa=accum["cromatico_rosa"],denominador=len(rows),
+                        cromatico_rosa=accum["cromatico_rosa"],cor_sam=accum["cor+SAM"],denominador=len(rows),
                         largura_nativa=media.native_w,altura_nativa=media.native_h)
-    fig,axs=plt.subplots(1,3,figsize=(12.8,4.4),layout="constrained")
+    fig,axs=plt.subplots(2,2,figsize=(10.2,6.6),layout="constrained")
+    axs=axs.ravel()
     fig.suptitle(f"{media.path.stem} | ocupação por pixel",fontsize=14)
     for ax,(layer,title) in zip(axs,[(total,"Todos os métodos"),(accum["YOLO+SAM"],"YOLO + SAM"),
-                                    (accum["cromatico_rosa"],"Controle rosa")]):
+                                    (accum["cor+SAM"],"Caixa cromática + SAM"),(accum["cromatico_rosa"],"Cor direta")]):
         plotted=ax.imshow(layer/len(rows),cmap="magma",vmin=0,vmax=1,interpolation="nearest",
                          extent=(0,media.native_w,media.native_h,0))
         ax.set(title=title,xlabel="x (px)")
@@ -401,6 +404,10 @@ def analyze(args):
     if training.get("sha256_final") and digest!=training["sha256_final"]:
         raise ValueError("O SHA-256 do checkpoint diverge da proveniência indicada.")
     settings=training.get("perfil_inferencia",{})
+    profile_path=Path(__file__).with_name("perfil_mascara.json")
+    if profile_path.exists():
+        settings={**settings,**json.loads(profile_path.read_text(encoding="utf-8"))}
+    margem=settings.get("margem",0.)
     args.confianca=args.confianca if args.confianca is not None else settings.get("confianca",CFG["confidence"])
     args.yolo_lado=args.yolo_lado if args.yolo_lado is not None else settings.get("imgsz",CFG["imgsz"])
     args.sam_lado=args.sam_lado if args.sam_lado is not None else settings.get("sam_imgsz",256)
@@ -437,17 +444,20 @@ def analyze(args):
                     print(f"{media.path.name}: {i}/{len(media.times)}",flush=True)
                 box=result.boxes.xyxy[0].cpu().tolist() if len(result.boxes) else None
                 score=float(result.boxes.conf[0]) if box is not None else None
-                point=pink_point(img,box) if args.sam_ponto_rosa else None
-                sam_mask=segment(sam,img,box,args.device,imgsz=args.sam_lado,point=point)
+                prompt_box=expandir(box,img.shape,margem)
+                point=pink_point(img,prompt_box) if args.sam_ponto_rosa else None
+                sam_mask=segment(sam,img,prompt_box,args.device,imgsz=args.sam_lado,point=point)
                 status=("mascara" if sam_mask.any() else "sam_vazio") if box is not None else "sem_caixa"
-                final=sam_mask if status=="mascara" or not args.cor_rosa else chroma(img,limitar_altura=False)
-                method="YOLO+SAM" if status=="mascara" else ("cromatico_rosa" if final.any() else "sem_mascara")
+                final,method=(opcao_rosa(sam,img,sam_mask,args.device,args.sam_lado) if args.cor_rosa
+                              else (sam_mask,"YOLO+SAM" if sam_mask.any() else "sem_mascara"))
+                used_box=prompt_box if method=="YOLO+SAM" else (tight(chroma(img,False)) if method=="cor+SAM" else None)
                 measures=geometry(final,media.scale_x,media.scale_y)
                 box_native=[x*(media.scale_x if j%2==0 else media.scale_y) for j,x in enumerate(box)] if box else None
                 prompt="caixa+ponto_rosa" if point is not None else ("caixa" if box is not None else "ausente")
                 row=dict(quadro=i,t_s=media.times[i],metodo_mascara=method,estado_yolo_sam=status,confianca_yolo=score,
                          prompt_sam=prompt,
-                         caixa_yolo_px=box_native,caixa_trabalho=box,contraste_cinza_abs=contrast(img,final) if measures else None,
+                         caixa_yolo_px=box_native,caixa_trabalho=used_box,caixa_prompt_grade_trabalho=used_box,
+                         contraste_cinza_abs=contrast(img,final) if measures else None,
                          **measures,**volume_fields(measures,assumptions))
                 if method in accum:
                     accum[method]+=final
@@ -461,7 +471,7 @@ def analyze(args):
                 if not cv2.imwrite(str(file),final.astype(np.uint8)*255):
                     raise OSError(f"Falha ao salvar {file}")
                 if sink:
-                    view=overlay(img,final,measures,media,box)
+                    view=overlay(img,final,measures,media,used_box)
                     cv2.rectangle(view,(0,0),(min(media.width,600),27),(29,36,37),-1)
                     cv2.putText(view,f"{row['t_s']:.3f}s  {method}  |  YOLO+SAM: {status}",(7,19),
                                 cv2.FONT_HERSHEY_SIMPLEX,.48,(255,255,255),1,cv2.LINE_AA)
@@ -498,6 +508,13 @@ def analyze(args):
         json_save(out/"avaliacao_anotada.json",compare_summary(annot,comparisons,training,source["sha256"]))
     if not media.image:
         write_plots(rows,accum,media,out)
+    save_manifest(out,rows,source,weight,sam_weight,digest,args,margem,assumptions)
+    if not media.image:
+        overlay_map(media,out,len(rows))
+    print(f"Saída verificada: {out}",flush=True)
+
+
+def save_manifest(out,rows,source,weight,sam_weight,digest,args,margem,assumptions):
     summary={}
     for method in (*COLORS,"sem_mascara"):
         observed=[r for r in rows if r["metodo_mascara"]==method]
@@ -510,11 +527,11 @@ def analyze(args):
                                       device=args.device,ultralytics=ultralytics_version,torch=torch.__version__,
                                       yolo_imgsz=args.yolo_lado,sam_imgsz=args.sam_lado,confianca=args.confianca,
                                       sam_ponto_rosa=args.sam_ponto_rosa,
-                                      metodo_alternativo="cromatico_rosa" if args.cor_rosa else "desativado",
+                                      margem_caixa_yolo=margem,
+                                      metodo_alternativo="prioridade_cor_SAM_depois_YOLO_SAM_depois_cor_direta" if args.cor_rosa else "desativado",
                                       calibracao=assumptions or None,
                                       formula_volume="V = A_px × escala² × profundidade × fator de forma",
                                       resumo=summary))
-    print(f"Saída verificada: {out}",flush=True)
 
 
 def main():

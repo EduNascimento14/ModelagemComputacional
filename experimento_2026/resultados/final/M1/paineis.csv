@@ -1,0 +1,5 @@
+quadro,t_s,motivo,arquivo,metodo_mascara,estado_yolo_sam
+0,0.0,Início registrado,000000_painel.jpg,cor+SAM,mascara
+115,3.825,Baixo contraste local,000115_painel.jpg,cor+SAM,mascara
+353,11.765,Desenvolvimento,000353_painel.jpg,cor+SAM,mascara
+668,22.273333,Dissipação aparente no trecho final,000668_painel.jpg,cor+SAM,mascara
