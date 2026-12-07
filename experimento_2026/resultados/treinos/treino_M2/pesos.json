@@ -1,0 +1,8 @@
+{
+  "inicial": "yolo11n.pt",
+  "sha256_inicial": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "selecionado": "last.pt",
+  "sha256_final": "4c161dbea4f42fcae9a4b96afd63ab028335a4bd307c4a9920278c3e42e34f58",
+  "epocas": 12,
+  "device": "cpu"
+}

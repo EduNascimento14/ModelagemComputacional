@@ -1,0 +1,93 @@
+{
+  "n_frames": 467,
+  "n_yolo": 7,
+  "n_sam_agendado": 127,
+  "geometria": {
+    "sam": {
+      "n_mascaras": 2,
+      "primeiro_quadro": "296",
+      "ultimo_quadro": "340",
+      "area_mediana_px2": 28190.0,
+      "max_area_px2": 29908,
+      "largura_mediana_px": 366.0,
+      "altura_mediana_px": 152.0,
+      "fracao_mediana": 0.01359471450617284,
+      "dx_extremos_px": 21.55945443330529,
+      "dy_extremos_px": -14.745932332912673,
+      "caminho_amostrado_px": 0.0,
+      "taxa_mediana_px_s": null,
+      "n_passos": 0
+    },
+    "cor": {
+      "n_mascaras": 467,
+      "primeiro_quadro": "0",
+      "ultimo_quadro": "466",
+      "area_mediana_px2": 58672.0,
+      "max_area_px2": 199504,
+      "largura_mediana_px": 1012.0,
+      "altura_mediana_px": 264.0,
+      "fracao_mediana": 0.028294753086419752,
+      "dx_extremos_px": 128.72931611669048,
+      "dy_extremos_px": 73.50292462200645,
+      "caminho_amostrado_px": 7147.311675705231,
+      "taxa_mediana_px_s": 375.17380703217333,
+      "n_passos": 465
+    }
+  },
+  "metricas": [
+    {
+      "variante": "original",
+      "positivos": 18,
+      "negativos": 3,
+      "tp": 0,
+      "fp": 0,
+      "fn": 18,
+      "precisao": null,
+      "revocacao": 0.0,
+      "AP50": 0.051579669185171435,
+      "mAP50_95": 0.016230448212448064,
+      "negativos_fp": 0,
+      "iou_sam_medio_todos": 0.0,
+      "dice_sam_medio_todos": 0.0,
+      "iou_sam_medio_com_mascara": null,
+      "iou_cor_medio": 0.43602253632591714,
+      "n_mascaras_sam": 0
+    },
+    {
+      "variante": "bicubica",
+      "positivos": 18,
+      "negativos": 3,
+      "tp": 0,
+      "fp": 0,
+      "fn": 18,
+      "precisao": null,
+      "revocacao": 0.0,
+      "AP50": 0.07975797579757977,
+      "mAP50_95": 0.02945271692523583,
+      "negativos_fp": 0,
+      "iou_sam_medio_todos": 0.0,
+      "dice_sam_medio_todos": 0.0,
+      "iou_sam_medio_com_mascara": null,
+      "iou_cor_medio": 0.43602253632591714,
+      "n_mascaras_sam": 0
+    },
+    {
+      "variante": "fsrcnn",
+      "positivos": 18,
+      "negativos": 3,
+      "tp": 0,
+      "fp": 0,
+      "fn": 18,
+      "precisao": null,
+      "revocacao": 0.0,
+      "AP50": 0.08044554455445545,
+      "mAP50_95": 0.029562038037324545,
+      "negativos_fp": 0,
+      "iou_sam_medio_todos": 0.0,
+      "dice_sam_medio_todos": 0.0,
+      "iou_sam_medio_com_mascara": null,
+      "iou_cor_medio": 0.43602253632591714,
+      "n_mascaras_sam": 0
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "checkpoint": "treino_M1\\weights\\last.pt",
+  "sha_yolo": "dcf849f55674f7752208aff2d3b80cc976f98738ea417d53fd5874c93afc028b",
+  "sha_sam": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+  "sha_fsrcnn": "366b33f0084c7b3f2bf6724f0a2c77bca94fcec9d7b6d72389d330073b380d5c",
+  "config": {
+    "data": {
+      "M1": {
+        "file": "Primeira medicao.mov",
+        "local": "2026-11-30T12:33",
+        "compass": "12:40",
+        "dms": "23°11′51″ S, 45°54′36″ O",
+        "lat": -23.1975,
+        "lon": -45.91,
+        "azimuth": 179,
+        "elevation": 564,
+        "distance_m": 5.4
+      },
+      "M2": {
+        "file": "Segunda medicao.mov",
+        "local": "2026-11-30T12:38",
+        "compass": "12:39",
+        "dms": "23°11′52″ S, 45°54′36″ O",
+        "lat": -23.19777777777778,
+        "lon": -45.91,
+        "azimuth": 84,
+        "elevation": 565,
+        "distance_m": 6.43
+      }
+    },
+    "timezone": "America/Sao_Paulo",
+    "outlet_diameter_mm_reported": 20,
+    "width": 960,
+    "height": 540,
+    "epochs": 12,
+    "imgsz": 416,
+    "batch": 8,
+    "seed": 47,
+    "train_step": 15,
+    "sam_step": 4,
+    "sam_imgsz": 512,
+    "confidence": 0.25,
+    "nms": 0.65,
+    "threads": 4
+  },
+  "python": "3.12.14",
+  "dispositivo": "cpu",
+  "threads": 2,
+  "versoes": {
+    "torch": "2.7.1+cpu",
+    "torchvision": "0.22.1+cpu",
+    "ultralytics": "8.3.230",
+    "numpy": "2.2.6",
+    "opencv-contrib-python": "4.11.0.86",
+    "matplotlib": "3.10.3"
+  }
+}

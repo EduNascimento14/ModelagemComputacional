@@ -1,0 +1,5 @@
+seq,hora_utc,grade_lat,grade_lon,grade_elev_m,u10_m_s,v10_m_s,t2m_C,origem
+M1,2026-11-30T15:00+00:00,-23.25,-46.0,703.0,-0.25,1.1,26.8,"ERA5 via Open-Meteo, componentes u/v diretas da API"
+M1,2026-11-30T16:00+00:00,-23.25,-46.0,703.0,-0.85,2.0,27.7,"ERA5 via Open-Meteo, componentes u/v diretas da API"
+M2,2026-11-30T15:00+00:00,-23.25,-46.0,703.0,-0.25,1.1,26.8,"ERA5 via Open-Meteo, componentes u/v diretas da API"
+M2,2026-11-30T16:00+00:00,-23.25,-46.0,703.0,-0.85,2.0,27.7,"ERA5 via Open-Meteo, componentes u/v diretas da API"

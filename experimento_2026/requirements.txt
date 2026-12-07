@@ -1,0 +1,13 @@
+# O par PyTorch/torchvision é instalado à parte; consulte o README.
+ultralytics==8.3.230
+numpy==2.2.6
+opencv-python==4.11.0.86
+opencv-contrib-python==4.11.0.86
+matplotlib==3.10.3
+pandas==3.1.2
+pillow==11.2.1
+tzdata==2026.2
+cdsapi==0.7.6
+xarray==2025.6.1
+netCDF4==1.7.2
+nbformat==5.10.4

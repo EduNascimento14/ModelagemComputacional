@@ -1,0 +1,14 @@
+{
+  "yolo11n.pt": [
+    "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt",
+    "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1"
+  ],
+  "mobile_sam.pt": [
+    "https://github.com/ultralytics/assets/releases/download/v8.3.0/mobile_sam.pt",
+    "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f"
+  ],
+  "FSRCNN_x2.pb": [
+    "https://raw.githubusercontent.com/Saafke/FSRCNN_Tensorflow/master/models/FSRCNN_x2.pb",
+    "366b33f0084c7b3f2bf6724f0a2c77bca94fcec9d7b6d72389d330073b380d5c"
+  ]
+}

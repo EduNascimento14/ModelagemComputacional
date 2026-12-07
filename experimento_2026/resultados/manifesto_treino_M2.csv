@@ -1,0 +1,89 @@
+subconjunto,chave,origem,caixa,largura,altura
+train,M2_0000,MOV/pseudocaixa cromática,"[454, 250, 462, 261]",960,540
+train,M2_0000_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0015,MOV/pseudocaixa cromática,"[452, 227, 512, 263]",960,540
+train,M2_0015_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0030,MOV/pseudocaixa cromática,"[454, 186, 624, 270]",960,540
+train,M2_0030_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0045,MOV/pseudocaixa cromática,"[454, 166, 856, 294]",960,540
+train,M2_0045_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0060,MOV/pseudocaixa cromática,"[456, 108, 960, 336]",960,540
+train,M2_0060_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0075,MOV/pseudocaixa cromática,"[456, 249, 936, 378]",960,540
+train,M2_0075_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0090,MOV/pseudocaixa cromática,"[456, 246, 784, 353]",960,540
+train,M2_0090_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0105,MOV/pseudocaixa cromática,"[454, 242, 840, 369]",960,540
+train,M2_0105_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0120,MOV/pseudocaixa cromática,"[452, 236, 925, 321]",960,540
+train,M2_0120_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0135,MOV/pseudocaixa cromática,"[450, 203, 930, 320]",960,540
+train,M2_0135_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0150,MOV/pseudocaixa cromática,"[448, 189, 960, 314]",960,540
+train,M2_0150_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0165,MOV/pseudocaixa cromática,"[446, 217, 936, 356]",960,540
+train,M2_0165_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0180,MOV/pseudocaixa cromática,"[442, 216, 938, 312]",960,540
+train,M2_0180_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0195,MOV/pseudocaixa cromática,"[440, 181, 960, 306]",960,540
+train,M2_0195_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0210,MOV/pseudocaixa cromática,"[438, 109, 960, 320]",960,540
+train,M2_0210_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0225,MOV/pseudocaixa cromática,"[436, 112, 960, 363]",960,540
+train,M2_0225_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0240,MOV/pseudocaixa cromática,"[434, 112, 960, 329]",960,540
+train,M2_0240_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0255,MOV/pseudocaixa cromática,"[434, 108, 960, 329]",960,540
+train,M2_0255_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0270,MOV/pseudocaixa cromática,"[434, 108, 960, 288]",960,540
+train,M2_0270_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0285,MOV/pseudocaixa cromática,"[436, 108, 960, 317]",960,540
+train,M2_0285_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0300,MOV/pseudocaixa cromática,"[438, 192, 960, 358]",960,540
+train,M2_0300_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0315,MOV/pseudocaixa cromática,"[440, 116, 960, 378]",960,540
+train,M2_0315_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0330,MOV/pseudocaixa cromática,"[442, 108, 960, 312]",960,540
+train,M2_0330_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0345,MOV/pseudocaixa cromática,"[448, 108, 960, 321]",960,540
+train,M2_0345_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0360,MOV/pseudocaixa cromática,"[450, 108, 960, 316]",960,540
+train,M2_0360_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0375,MOV/pseudocaixa cromática,"[454, 255, 960, 378]",960,540
+train,M2_0375_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0390,MOV/pseudocaixa cromática,"[454, 254, 960, 378]",960,540
+train,M2_0390_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0405,MOV/pseudocaixa cromática,"[454, 256, 960, 378]",960,540
+train,M2_0405_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0420,MOV/pseudocaixa cromática,"[454, 257, 960, 378]",960,540
+train,M2_0420_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0435,MOV/pseudocaixa cromática,"[452, 259, 932, 378]",960,540
+train,M2_0435_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0450,MOV/pseudocaixa cromática,"[450, 257, 800, 368]",960,540
+train,M2_0450_neg,recorte esquerdo do MOV de treino,,480,270
+train,M2_0465,MOV/pseudocaixa cromática,"[446, 256, 688, 338]",960,540
+train,M2_0465_neg,recorte esquerdo do MOV de treino,,480,270
+val,S1_0000,cena procedural sem imagens reais,,480,270
+val,S1_0001,cena procedural sem imagens reais,,480,270
+val,S1_0002,cena procedural sem imagens reais,"[178, 67, 240, 101]",480,270
+val,S1_0003,cena procedural sem imagens reais,"[174, 65, 236, 99]",480,270
+val,S1_0004,cena procedural sem imagens reais,"[170, 63, 232, 97]",480,270
+val,S1_0005,cena procedural sem imagens reais,"[166, 61, 228, 95]",480,270
+val,S1_0006,cena procedural sem imagens reais,"[162, 59, 224, 93]",480,270
+val,S1_0007,cena procedural sem imagens reais,"[158, 57, 220, 91]",480,270
+val,S2_0000,cena procedural sem imagens reais,,480,270
+val,S2_0001,cena procedural sem imagens reais,,480,270
+val,S2_0002,cena procedural sem imagens reais,"[241, 86, 303, 120]",480,270
+val,S2_0003,cena procedural sem imagens reais,"[245, 84, 307, 118]",480,270
+val,S2_0004,cena procedural sem imagens reais,"[249, 82, 311, 116]",480,270
+val,S2_0005,cena procedural sem imagens reais,"[253, 80, 315, 114]",480,270
+val,S2_0006,cena procedural sem imagens reais,"[257, 78, 319, 112]",480,270
+val,S2_0007,cena procedural sem imagens reais,"[261, 76, 323, 110]",480,270
+val,S3_0000,cena procedural sem imagens reais,,480,270
+val,S3_0001,cena procedural sem imagens reais,,480,270
+val,S3_0002,cena procedural sem imagens reais,"[178, 64, 240, 98]",480,270
+val,S3_0003,cena procedural sem imagens reais,"[174, 62, 236, 96]",480,270
+val,S3_0004,cena procedural sem imagens reais,"[170, 60, 232, 94]",480,270
+val,S3_0005,cena procedural sem imagens reais,"[166, 58, 228, 92]",480,270
+val,S3_0006,cena procedural sem imagens reais,"[162, 56, 224, 90]",480,270
+val,S3_0007,cena procedural sem imagens reais,"[158, 54, 220, 88]",480,270

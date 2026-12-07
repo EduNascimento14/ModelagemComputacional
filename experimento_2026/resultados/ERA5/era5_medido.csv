@@ -1,0 +1,3 @@
+seq,origem,hora_utc,latitude_camera,longitude_camera,grade_lat,grade_lon,peso_16Z,u10_m_s,v10_m_s,t2m_C,velocidade_m_s,vento_de_deg,vento_para_deg,componente_para_direita_m_s_hipotetica,componente_para_frente_m_s_hipotetica
+M1,"ERA5 via Open-Meteo, componentes u/v diretas da API",2026-11-30T15:33:00+00:00,-23.1975,-45.91,-23.25,-46.0,0.55,-0.5800000000000001,1.5950000000000002,27.295,1.6971814870543458,160.01689347809997,340.01689347810003,0.5520750749232399,-1.6048794695080688
+M2,"ERA5 via Open-Meteo, componentes u/v diretas da API",2026-11-30T15:38:00+00:00,-23.19777777777778,-45.91,-23.25,-46.0,0.6333333333333333,-0.63,1.67,27.37,1.7848809484108457,159.33124191693503,339.331241916935,-1.726704497123638,-0.4519862604250309

@@ -1,0 +1,4 @@
+variante,positivos,negativos,tp,fp,fn,precisao,revocacao,AP50,mAP50_95,negativos_fp,iou_sam_medio_todos,dice_sam_medio_todos,iou_sam_medio_com_mascara,iou_cor_medio,n_mascaras_sam
+original,16,3,0,0,16,,0.0,0.41832126902697786,0.09820537430773399,0,0.0,0.0,,0.6841027925694305,0
+bicubica,16,3,0,0,16,,0.0,0.41512785930069146,0.0995942181940075,0,0.0,0.0,,0.6841027925694305,0
+fsrcnn,16,3,0,0,16,,0.0,0.40237703842168215,0.08850784245488835,0,0.0,0.0,,0.6841027925694305,0

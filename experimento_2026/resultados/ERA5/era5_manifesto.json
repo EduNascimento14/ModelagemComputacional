@@ -1,0 +1,7 @@
+[
+  {
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=-23.1975%2C-23.19777777777778&longitude=-45.91%2C-45.91&start_date=2026-11-30&end_date=2026-11-30&hourly=temperature_2m%2Cwind_u_component_10m%2Cwind_v_component_10m&models=era5&wind_speed_unit=ms&timezone=GMT&elevation=nan%2Cnan&cell_selection=nearest",
+    "nome": "era5_open_meteo.json",
+    "sha256": "25acf96db89fd1d48f5f0e28ed0ed31b5b6124b6f1a121484b7419a31ef51a14"
+  }
+]

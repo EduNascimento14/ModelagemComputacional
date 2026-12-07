@@ -1,3 +1,6 @@
+> **Experimento de 30/11/2026** · Pluma de fumaça colorida em dois vídeos.
+> [Notebook no Colab](https://colab.research.google.com/github/EduNascimento14/ModelagemComputacional/blob/main/experimento_2026/Projeto_Pluma_2026.ipynb) · [Projeto e instruções](experimento_2026/README.md) · [Relatório técnico](experimento_2026/RELATORIO.md).
+
 # REVAP: segmentação de fumaça com SAM e vento ERA5
 
 **Eduardo Nascimento — RA 168800 · Rebeka Wolpi — RA 176598**
