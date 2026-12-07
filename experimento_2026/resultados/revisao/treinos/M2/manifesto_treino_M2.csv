@@ -1,0 +1,89 @@
+subconjunto,chave,origem,caixa,largura,altura,caixa_cromatica_anterior
+train,M2_0000,MOV/caixa a partir de polígono manual,"[450, 242, 481, 267]",960,540,"[454, 250, 462, 261]"
+train,M2_0000_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0015,MOV/caixa a partir de polígono manual,"[452, 230, 525, 267]",960,540,"[452, 227, 512, 263]"
+train,M2_0015_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0030,MOV/caixa a partir de polígono manual,"[450, 192, 621, 271]",960,540,"[454, 186, 624, 270]"
+train,M2_0030_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0045,MOV/caixa revisada visualmente,"[450, 168, 874, 302]",960,540,"[454, 166, 856, 294]"
+train,M2_0045_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0060,MOV/caixa a partir de polígono manual,"[456, 120, 959, 333]",960,540,"[456, 108, 960, 336]"
+train,M2_0060_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0075,MOV/caixa revisada visualmente,"[454, 248, 960, 404]",960,540,"[456, 249, 936, 378]"
+train,M2_0075_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0090,MOV/caixa a partir de polígono manual,"[450, 246, 879, 369]",960,540,"[456, 246, 784, 353]"
+train,M2_0090_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0105,MOV/caixa revisada visualmente,"[450, 238, 960, 384]",960,540,"[454, 242, 840, 369]"
+train,M2_0105_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0120,MOV/caixa a partir de polígono manual,"[450, 236, 959, 335]",960,540,"[452, 236, 925, 321]"
+train,M2_0120_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0135,MOV/caixa revisada visualmente,"[450, 200, 960, 360]",960,540,"[450, 203, 930, 320]"
+train,M2_0135_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0150,MOV/caixa a partir de polígono manual,"[452, 184, 959, 319]",960,540,"[448, 189, 960, 314]"
+train,M2_0150_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0165,MOV/caixa revisada visualmente,"[444, 214, 960, 356]",960,540,"[446, 217, 936, 356]"
+train,M2_0165_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0180,MOV/caixa a partir de polígono manual,"[444, 218, 959, 321]",960,540,"[442, 216, 938, 312]"
+train,M2_0180_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0195,MOV/caixa revisada visualmente,"[438, 178, 960, 338]",960,540,"[440, 181, 960, 306]"
+train,M2_0195_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0210,MOV/caixa a partir de polígono manual,"[440, 102, 959, 303]",960,540,"[438, 109, 960, 320]"
+train,M2_0210_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0225,MOV/caixa revisada visualmente,"[432, 116, 960, 374]",960,540,"[436, 112, 960, 363]"
+train,M2_0225_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0240,MOV/caixa a partir de polígono manual,"[438, 116, 959, 317]",960,540,"[434, 112, 960, 329]"
+train,M2_0240_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0255,MOV/caixa revisada visualmente,"[432, 82, 960, 344]",960,540,"[434, 108, 960, 329]"
+train,M2_0255_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0270,MOV/caixa a partir de polígono manual,"[436, 100, 925, 287]",960,540,"[434, 108, 960, 288]"
+train,M2_0270_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0285,MOV/caixa revisada visualmente,"[434, 84, 960, 326]",960,540,"[436, 108, 960, 317]"
+train,M2_0285_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0300,MOV/caixa a partir de polígono manual,"[438, 202, 959, 351]",960,540,"[438, 192, 960, 358]"
+train,M2_0300_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0315,MOV/caixa revisada visualmente,"[438, 114, 960, 410]",960,540,"[440, 116, 960, 378]"
+train,M2_0315_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0330,MOV/caixa a partir de polígono manual,"[440, 120, 959, 315]",960,540,"[442, 108, 960, 312]"
+train,M2_0330_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0345,MOV/caixa revisada visualmente,"[444, 88, 960, 324]",960,540,"[448, 108, 960, 321]"
+train,M2_0345_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0360,MOV/caixa a partir de polígono manual,"[450, 84, 959, 321]",960,540,"[450, 108, 960, 316]"
+train,M2_0360_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0375,MOV/caixa revisada visualmente,"[454, 254, 960, 362]",960,540,"[454, 255, 960, 378]"
+train,M2_0375_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0390,MOV/caixa a partir de polígono manual,"[450, 254, 959, 383]",960,540,"[454, 254, 960, 378]"
+train,M2_0390_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0405,MOV/caixa revisada visualmente,"[454, 254, 960, 400]",960,540,"[454, 256, 960, 378]"
+train,M2_0405_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0420,MOV/caixa a partir de polígono manual,"[452, 256, 959, 377]",960,540,"[454, 257, 960, 378]"
+train,M2_0420_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0435,MOV/caixa revisada visualmente,"[448, 256, 960, 410]",960,540,"[452, 259, 932, 378]"
+train,M2_0435_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0450,MOV/caixa a partir de polígono manual,"[444, 258, 915, 377]",960,540,"[450, 257, 800, 368]"
+train,M2_0450_neg,recorte esquerdo do MOV de treino,,480,270,
+train,M2_0465,MOV/caixa revisada visualmente,"[450, 252, 724, 360]",960,540,"[446, 256, 688, 338]"
+train,M2_0465_neg,recorte esquerdo do MOV de treino,,480,270,
+val,S1_0000,cena procedural sem imagens reais,,480,270,
+val,S1_0001,cena procedural sem imagens reais,,480,270,
+val,S1_0002,cena procedural sem imagens reais,"[178, 67, 240, 101]",480,270,
+val,S1_0003,cena procedural sem imagens reais,"[174, 65, 236, 99]",480,270,
+val,S1_0004,cena procedural sem imagens reais,"[170, 63, 232, 97]",480,270,
+val,S1_0005,cena procedural sem imagens reais,"[166, 61, 228, 95]",480,270,
+val,S1_0006,cena procedural sem imagens reais,"[162, 59, 224, 93]",480,270,
+val,S1_0007,cena procedural sem imagens reais,"[158, 57, 220, 91]",480,270,
+val,S2_0000,cena procedural sem imagens reais,,480,270,
+val,S2_0001,cena procedural sem imagens reais,,480,270,
+val,S2_0002,cena procedural sem imagens reais,"[241, 86, 303, 120]",480,270,
+val,S2_0003,cena procedural sem imagens reais,"[245, 84, 307, 118]",480,270,
+val,S2_0004,cena procedural sem imagens reais,"[249, 82, 311, 116]",480,270,
+val,S2_0005,cena procedural sem imagens reais,"[253, 80, 315, 114]",480,270,
+val,S2_0006,cena procedural sem imagens reais,"[257, 78, 319, 112]",480,270,
+val,S2_0007,cena procedural sem imagens reais,"[261, 76, 323, 110]",480,270,
+val,S3_0000,cena procedural sem imagens reais,,480,270,
+val,S3_0001,cena procedural sem imagens reais,,480,270,
+val,S3_0002,cena procedural sem imagens reais,"[178, 64, 240, 98]",480,270,
+val,S3_0003,cena procedural sem imagens reais,"[174, 62, 236, 96]",480,270,
+val,S3_0004,cena procedural sem imagens reais,"[170, 60, 232, 94]",480,270,
+val,S3_0005,cena procedural sem imagens reais,"[166, 58, 228, 92]",480,270,
+val,S3_0006,cena procedural sem imagens reais,"[162, 56, 224, 90]",480,270,
+val,S3_0007,cena procedural sem imagens reais,"[158, 54, 220, 88]",480,270,

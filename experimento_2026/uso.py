@@ -17,7 +17,7 @@ import torch
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from ultralytics import SAM, YOLO, __version__ as ultralytics_version
 
-from analyze import iou, segment
+from analyze import iou, pink_point, segment
 from core import CFG, binary, chroma, csv_save, geometry, json_save, probe, sha, tight
 
 IMAGE_FORMATS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".heic"}
@@ -400,6 +400,15 @@ def analyze(args):
     digest=sha(weight)
     if training.get("sha256_final") and digest!=training["sha256_final"]:
         raise ValueError("O SHA-256 do checkpoint diverge da proveniência indicada.")
+    settings=training.get("perfil_inferencia",{})
+    args.confianca=args.confianca if args.confianca is not None else settings.get("confianca",CFG["confidence"])
+    args.yolo_lado=args.yolo_lado if args.yolo_lado is not None else settings.get("imgsz",CFG["imgsz"])
+    args.sam_lado=args.sam_lado if args.sam_lado is not None else settings.get("sam_imgsz",256)
+    if args.sam_ponto_rosa is None:
+        args.sam_ponto_rosa=settings.get("sam_ponto_rosa",False)
+    if (not 0<args.confianca<=1 or args.max_lado<32 or args.sam_lado<256 or args.sam_lado%32
+            or args.yolo_lado<256 or args.yolo_lado%32):
+        raise ValueError("Use confiança (0,1], max-lado ≥ 32 e lados YOLO/SAM múltiplos de 32 ≥ 256.")
     assumptions=read_volume(args.calibracao)
     media=Media(args.entrada,args.max_lado)
     source=media.public_info()
@@ -421,20 +430,23 @@ def analyze(args):
             batch.append((index,image))
             if len(batch)<8 and index+1<len(media.times):
                 continue
-            results=model.predict([im for _,im in batch],conf=args.confianca,iou=CFG["nms"],imgsz=CFG["imgsz"],
+            results=model.predict([im for _,im in batch],conf=args.confianca,iou=CFG["nms"],imgsz=args.yolo_lado,
                                   max_det=1,device=args.device,verbose=False,classes=[0])
             for (i,img),result in zip(batch,results):
                 if i%100==0:
                     print(f"{media.path.name}: {i}/{len(media.times)}",flush=True)
                 box=result.boxes.xyxy[0].cpu().tolist() if len(result.boxes) else None
                 score=float(result.boxes.conf[0]) if box is not None else None
-                sam_mask=segment(sam,img,box,args.device,imgsz=args.sam_lado)
+                point=pink_point(img,box) if args.sam_ponto_rosa else None
+                sam_mask=segment(sam,img,box,args.device,imgsz=args.sam_lado,point=point)
                 status=("mascara" if sam_mask.any() else "sam_vazio") if box is not None else "sem_caixa"
                 final=sam_mask if status=="mascara" or not args.cor_rosa else chroma(img,limitar_altura=False)
                 method="YOLO+SAM" if status=="mascara" else ("cromatico_rosa" if final.any() else "sem_mascara")
                 measures=geometry(final,media.scale_x,media.scale_y)
                 box_native=[x*(media.scale_x if j%2==0 else media.scale_y) for j,x in enumerate(box)] if box else None
+                prompt="caixa+ponto_rosa" if point is not None else ("caixa" if box is not None else "ausente")
                 row=dict(quadro=i,t_s=media.times[i],metodo_mascara=method,estado_yolo_sam=status,confianca_yolo=score,
+                         prompt_sam=prompt,
                          caixa_yolo_px=box_native,caixa_trabalho=box,contraste_cinza_abs=contrast(img,final) if measures else None,
                          **measures,**volume_fields(measures,assumptions))
                 if method in accum:
@@ -496,7 +508,8 @@ def analyze(args):
                              taxa_mediana_px_s=float(np.median(rates)) if rates else None,passos_validos=len(rates))
     json_save(out/"execucao.json",dict(entrada=source,modelo=weight.name,sha256_yolo=digest,sha256_sam=sha(sam_weight),
                                       device=args.device,ultralytics=ultralytics_version,torch=torch.__version__,
-                                      yolo_imgsz=CFG["imgsz"],sam_imgsz=args.sam_lado,confianca=args.confianca,
+                                      yolo_imgsz=args.yolo_lado,sam_imgsz=args.sam_lado,confianca=args.confianca,
+                                      sam_ponto_rosa=args.sam_ponto_rosa,
                                       metodo_alternativo="cromatico_rosa" if args.cor_rosa else "desativado",
                                       calibracao=assumptions or None,
                                       formula_volume="V = A_px × escala² × profundidade × fator de forma",
@@ -513,12 +526,12 @@ def main():
     parser.add_argument("--anotacoes",type=Path)
     parser.add_argument("--device",default="cpu")
     parser.add_argument("--cor-rosa",action="store_true")
-    parser.add_argument("--confianca",type=float,default=CFG["confidence"])
+    parser.add_argument("--confianca",type=float)
+    parser.add_argument("--yolo-lado",type=int)
     parser.add_argument("--max-lado",type=int,default=960)
-    parser.add_argument("--sam-lado",type=int,default=256)
+    parser.add_argument("--sam-lado",type=int)
+    parser.add_argument("--sam-ponto-rosa",action=argparse.BooleanOptionalAction,default=None)
     args=parser.parse_args()
-    if not 0<args.confianca<=1 or args.max_lado<32 or args.sam_lado<256 or args.sam_lado%32:
-        parser.error("Use confiança no intervalo (0,1], max-lado ≥ 32 e sam-lado múltiplo de 32 ≥ 256.")
     torch.set_num_threads(int(os.getenv("PLUMA_THREADS",CFG["threads"])))
     analyze(args)
 

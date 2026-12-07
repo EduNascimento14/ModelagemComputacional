@@ -1,0 +1,78 @@
+seq,quadro,fonte_nova,contraste,caixa_anterior,caixa_revisada,iou_entre_rotulos,largura_revisada_px,altura_revisada_px,razao,borda_direita
+M1,0,MOV/caixa a partir de polígono manual,fraco,"[476, 278, 514, 290]","[472, 276, 513, 291]",0.7081339712918661,82,30,2.7333333333333334,False
+M1,15,MOV/caixa revisada visualmente,contorno revisado,"[474, 257, 514, 293]","[470, 264, 532, 292]",0.5447470817120622,124,56,2.2142857142857144,False
+M1,30,MOV/caixa a partir de polígono manual,fraco,"[474, 266, 520, 292]","[472, 266, 523, 295]",0.8086544962812712,102,58,1.7586206896551724,False
+M1,45,MOV/caixa revisada visualmente,contorno revisado,"[470, 256, 538, 294]","[468, 260, 550, 290]",0.6790945406125166,164,60,2.7333333333333334,False
+M1,60,MOV/caixa a partir de polígono manual,medio,"[472, 254, 554, 294]","[464, 258, 563, 299]",0.6728971962616822,198,82,2.4146341463414633,False
+M1,75,MOV/caixa revisada visualmente,contorno revisado,"[470, 248, 566, 297]","[468, 248, 560, 298]",0.9011033919084593,184,100,1.84,False
+M1,90,MOV/caixa revisada visualmente,contorno revisado,"[470, 248, 576, 297]","[466, 248, 576, 296]",0.9446713702190865,220,96,2.2916666666666665,False
+M1,105,MOV/caixa revisada visualmente,contorno revisado,"[472, 254, 586, 300]","[466, 254, 584, 298]",0.8946986201888163,236,88,2.6818181818181817,False
+M1,120,MOV/caixa a partir de polígono manual,difuso,"[468, 258, 592, 300]","[462, 258, 601, 303]",0.8326139088729017,278,90,3.088888888888889,False
+M1,135,MOV/caixa revisada visualmente,contorno revisado,"[470, 256, 592, 300]","[468, 256, 586, 300]",0.9354838709677419,236,88,2.6818181818181817,False
+M1,150,MOV/caixa revisada visualmente,contorno revisado,"[470, 246, 590, 299]","[466, 244, 592, 300]",0.9013605442176871,252,112,2.25,False
+M1,165,MOV/caixa revisada visualmente,contorno revisado,"[472, 236, 590, 299]","[468, 238, 580, 300]",0.8456996148908857,224,124,1.8064516129032258,False
+M1,180,MOV/caixa a partir de polígono manual,forte,"[473, 232, 604, 298]","[464, 238, 583, 303]",0.6747776300991719,238,130,1.8307692307692307,False
+M1,195,MOV/caixa revisada visualmente,contorno revisado,"[474, 229, 614, 300]","[468, 236, 608, 300]",0.8306857807051531,280,128,2.1875,False
+M1,210,MOV/caixa a partir de polígono manual,forte,"[473, 230, 624, 300]","[470, 228, 619, 303]",0.8867678958785249,298,150,1.9866666666666666,False
+M1,225,MOV/caixa revisada visualmente,contorno revisado,"[474, 225, 628, 300]","[468, 224, 624, 300]",0.9254689042448174,312,152,2.0526315789473686,False
+M1,240,MOV/caixa a partir de polígono manual,forte,"[468, 217, 631, 300]","[466, 220, 631, 303]",0.9193457416807671,330,166,1.9879518072289157,False
+M1,255,MOV/caixa revisada visualmente,contorno revisado,"[459, 214, 634, 299]","[456, 216, 626, 298]",0.905627934660406,340,164,2.073170731707317,False
+M1,270,MOV/caixa a partir de polígono manual,forte,"[454, 208, 634, 299]","[450, 212, 637, 297]",0.9013254786450663,374,170,2.2,False
+M1,285,MOV/caixa revisada visualmente,contorno revisado,"[456, 205, 634, 298]","[446, 206, 644, 298]",0.8902903120582799,396,184,2.152173913043478,False
+M1,300,MOV/caixa a partir de polígono manual,forte,"[448, 205, 634, 298]","[444, 202, 659, 299]",0.8294413809637976,430,194,2.216494845360825,False
+M1,315,MOV/caixa revisada visualmente,contorno revisado,"[444, 206, 634, 297]","[444, 208, 658, 298]",0.8609979633401222,428,180,2.3777777777777778,False
+M1,330,MOV/caixa a partir de polígono manual,forte,"[440, 202, 634, 298]","[438, 204, 663, 299]",0.8379359463309286,450,190,2.3684210526315788,False
+M1,345,MOV/caixa revisada visualmente,contorno revisado,"[436, 203, 632, 299]","[434, 208, 658, 300]",0.8261997405966277,448,184,2.4347826086956523,False
+M1,360,MOV/caixa a partir de polígono manual,forte,"[436, 207, 630, 299]","[436, 210, 655, 301]",0.8417922090585539,438,182,2.4065934065934065,False
+M1,375,MOV/caixa revisada visualmente,contorno revisado,"[430, 210, 627, 299]","[434, 216, 650, 302]",0.7973618715778995,432,172,2.511627906976744,False
+M1,390,MOV/caixa revisada visualmente,contorno revisado,"[428, 211, 624, 299]","[424, 218, 640, 302]",0.8134863701578192,432,168,2.5714285714285716,False
+M1,405,MOV/caixa revisada visualmente,contorno revisado,"[426, 211, 622, 299]","[424, 224, 638, 302]",0.764033264033264,428,156,2.7435897435897436,False
+M1,420,MOV/caixa a partir de polígono manual,difuso,"[422, 214, 622, 298]","[420, 222, 625, 303]",0.8349354572919527,410,162,2.5308641975308643,False
+M1,435,MOV/caixa revisada visualmente,contorno revisado,"[420, 215, 618, 298]","[420, 226, 618, 300]",0.8470588235294118,396,148,2.675675675675676,False
+M1,450,MOV/caixa revisada visualmente,contorno revisado,"[420, 216, 619, 297]","[418, 228, 618, 300]",0.810464495461826,400,144,2.7777777777777777,False
+M1,465,MOV/caixa revisada visualmente,contorno revisado,"[420, 216, 618, 297]","[418, 232, 618, 298]",0.7862903225806451,400,132,3.0303030303030303,False
+M1,480,MOV/caixa a partir de polígono manual,difuso,"[418, 219, 612, 296]","[422, 228, 637, 301]",0.7294077795969063,430,146,2.9452054794520546,False
+M1,495,MOV/caixa revisada visualmente,contorno revisado,"[418, 219, 612, 296]","[424, 238, 620, 298]",0.6903887552235026,392,120,3.2666666666666666,False
+M1,510,MOV/caixa revisada visualmente,contorno revisado,"[416, 222, 610, 296]","[422, 240, 610, 298]",0.714634808579962,376,116,3.2413793103448274,False
+M1,525,MOV/caixa revisada visualmente,contorno revisado,"[414, 223, 607, 296]","[418, 244, 602, 296]",0.6791113634750514,368,104,3.5384615384615383,False
+M1,540,MOV/caixa a partir de polígono manual,fraco,"[412, 228, 592, 296]","[416, 242, 599, 299]",0.7218045112781954,366,114,3.210526315789474,False
+M1,555,MOV/caixa revisada visualmente,contorno revisado,"[408, 228, 592, 296]","[422, 250, 596, 298]",0.5995093529592149,348,96,3.625,False
+M1,570,MOV/caixa revisada visualmente,contorno revisado,"[400, 231, 590, 296]","[422, 252, 588, 296]",0.591417004048583,332,88,3.772727272727273,False
+M1,585,MOV/caixa revisada visualmente,contorno revisado,"[420, 231, 590, 296]","[418, 258, 588, 298]",0.5567765567765568,340,80,4.25,False
+M1,600,MOV/caixa a partir de polígono manual,fraco,"[420, 238, 590, 295]","[422, 252, 591, 299]",0.6940147948890383,338,94,3.595744680851064,False
+M1,615,MOV/caixa revisada visualmente,contorno revisado,"[420, 239, 590, 295]","[422, 260, 588, 296]",0.599834813132356,332,72,4.611111111111111,False
+M1,630,MOV/caixa revisada visualmente,contorno revisado,"[420, 241, 589, 295]","[422, 260, 586, 296]",0.6178686759956943,328,72,4.555555555555555,False
+M1,645,MOV/caixa revisada visualmente,contorno revisado,"[416, 243, 590, 296]","[420, 260, 586, 296]",0.6480156148340924,332,72,4.611111111111111,False
+M1,660,MOV/caixa a partir de polígono manual,fraco,"[416, 244, 586, 295]","[424, 258, 589, 299]",0.6348903717826502,330,82,4.024390243902439,False
+M2,0,MOV/caixa a partir de polígono manual,fraco,"[454, 250, 462, 261]","[450, 242, 481, 267]",0.1135483870967742,62,50,1.24,False
+M2,15,MOV/caixa a partir de polígono manual,fraco,"[452, 227, 512, 263]","[452, 230, 525, 267]",0.6872613675807011,146,74,1.972972972972973,False
+M2,30,MOV/caixa a partir de polígono manual,medio,"[454, 186, 624, 270]","[450, 192, 621, 271]",0.8823409876041455,342,158,2.1645569620253164,False
+M2,45,MOV/caixa revisada visualmente,contorno revisado,"[454, 166, 856, 294]","[450, 168, 874, 302]",0.8790697674418605,848,268,3.1641791044776117,False
+M2,60,MOV/caixa a partir de polígono manual,difuso,"[456, 108, 960, 336]","[456, 120, 959, 333]",0.9323569340016709,1006,426,2.3615023474178405,True
+M2,75,MOV/caixa revisada visualmente,contorno revisado,"[456, 249, 936, 378]","[454, 248, 960, 404]",0.7844329583460018,1012,312,3.2435897435897436,True
+M2,90,MOV/caixa a partir de polígono manual,difuso,"[456, 246, 784, 353]","[450, 246, 879, 369]",0.6651126651126651,858,246,3.4878048780487805,False
+M2,105,MOV/caixa revisada visualmente,contorno revisado,"[454, 242, 840, 369]","[450, 238, 960, 384]",0.6583669084071985,1020,292,3.493150684931507,True
+M2,120,MOV/caixa a partir de polígono manual,difuso,"[452, 236, 925, 321]","[450, 236, 959, 335]",0.7978607290984501,1018,198,5.141414141414141,True
+M2,135,MOV/caixa revisada visualmente,contorno revisado,"[450, 203, 930, 320]","[450, 200, 960, 360]",0.6882352941176471,1020,320,3.1875,True
+M2,150,MOV/caixa a partir de polígono manual,difuso,"[448, 189, 960, 314]","[452, 184, 959, 319]",0.9175474156652671,1014,270,3.7555555555555555,True
+M2,165,MOV/caixa revisada visualmente,contorno revisado,"[446, 217, 936, 356]","[444, 214, 960, 356]",0.9295501692324489,1032,284,3.6338028169014085,True
+M2,180,MOV/caixa a partir de polígono manual,medio,"[442, 216, 938, 312]","[444, 218, 959, 321]",0.8563577685569387,1030,206,5.0,True
+M2,195,MOV/caixa revisada visualmente,contorno revisado,"[440, 181, 960, 306]","[438, 178, 960, 338]",0.7782567049808429,1044,320,3.2625,True
+M2,210,MOV/caixa a partir de polígono manual,forte,"[438, 109, 960, 320]","[440, 102, 959, 303]",0.8849571522742254,1038,402,2.582089552238806,True
+M2,225,MOV/caixa revisada visualmente,contorno revisado,"[436, 112, 960, 363]","[432, 116, 960, 374]",0.9357142857142857,1056,516,2.046511627906977,True
+M2,240,MOV/caixa a partir de polígono manual,forte,"[434, 112, 960, 329]","[438, 116, 959, 317]",0.9174624590422457,1042,402,2.5920398009950247,True
+M2,255,MOV/caixa revisada visualmente,contorno revisado,"[434, 108, 960, 329]","[432, 82, 960, 344]",0.8403163312514458,1056,524,2.015267175572519,True
+M2,270,MOV/caixa a partir de polígono manual,forte,"[434, 108, 960, 288]","[436, 100, 925, 287]",0.8878103700097371,978,374,2.6149732620320854,False
+M2,285,MOV/caixa revisada visualmente,contorno revisado,"[436, 108, 960, 317]","[434, 84, 960, 326]",0.8603525751814726,1052,484,2.1735537190082646,True
+M2,300,MOV/caixa a partir de polígono manual,forte,"[438, 192, 960, 358]","[438, 202, 959, 351]",0.8958708396805614,1042,298,3.4966442953020134,True
+M2,315,MOV/caixa revisada visualmente,contorno revisado,"[440, 116, 960, 378]","[438, 114, 960, 410]",0.8817438127782955,1044,592,1.7635135135135136,True
+M2,330,MOV/caixa a partir de polígono manual,forte,"[442, 108, 960, 312]","[440, 120, 959, 315]",0.9224164366758663,1038,390,2.6615384615384614,True
+M2,345,MOV/caixa revisada visualmente,contorno revisado,"[448, 108, 960, 321]","[444, 88, 960, 324]",0.8955459203783996,1032,472,2.1864406779661016,True
+M2,360,MOV/caixa a partir de polígono manual,forte,"[450, 108, 960, 316]","[450, 84, 959, 321]",0.8761264802509082,1018,474,2.147679324894515,True
+M2,375,MOV/caixa revisada visualmente,contorno revisado,"[454, 255, 960, 378]","[454, 254, 960, 362]",0.8629032258064516,1012,216,4.685185185185185,True
+M2,390,MOV/caixa a partir de polígono manual,medio,"[454, 254, 960, 378]","[450, 254, 959, 383]",0.9518887284335334,1018,258,3.945736434108527,True
+M2,405,MOV/caixa revisada visualmente,contorno revisado,"[454, 256, 960, 378]","[454, 254, 960, 400]",0.8356164383561644,1012,292,3.4657534246575343,True
+M2,420,MOV/caixa a partir de polígono manual,difuso,"[454, 257, 960, 378]","[452, 256, 959, 377]",0.97784519064754,1014,242,4.190082644628099,True
+M2,435,MOV/caixa revisada visualmente,contorno revisado,"[452, 259, 932, 378]","[448, 256, 960, 410]",0.7244318181818182,1024,308,3.324675324675325,True
+M2,450,MOV/caixa a partir de polígono manual,fraco,"[450, 257, 800, 368]","[444, 258, 915, 377]",0.6826362169542013,942,238,3.957983193277311,False
+M2,465,MOV/caixa revisada visualmente,contorno revisado,"[446, 256, 688, 338]","[450, 252, 724, 360]",0.6522727272727272,548,216,2.537037037037037,False

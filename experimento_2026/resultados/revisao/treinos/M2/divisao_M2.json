@@ -1,0 +1,16 @@
+{
+  "treino": [
+    "M2"
+  ],
+  "validacao_diagnostica": [
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "teste_experimental": [
+    "M1"
+  ],
+  "selecao_checkpoint": "last, épocas fixas",
+  "passo_original": 15,
+  "anotacoes_manuais_usadas_no_treino": true
+}

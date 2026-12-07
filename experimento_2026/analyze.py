@@ -27,14 +27,31 @@ def iou(a, b):
     return overlap / max(1e-9, (a[2]-a[0])*(a[3]-a[1])+(b[2]-b[0])*(b[3]-b[1])-overlap)
 
 
-def all_detections(model, images, device):
-    results = model.predict(images, verbose=False, conf=.001, iou=CFG["nms"], imgsz=CFG["imgsz"],
+def all_detections(model, images, device, imgsz=None):
+    results = model.predict(images, verbose=False, conf=.001, iou=CFG["nms"], imgsz=imgsz or CFG["imgsz"],
                             device=device, max_det=20)
     return [[(list(map(float, row[:4])), float(row[4])) for row in result.boxes.data.cpu().numpy()]
             for result in results]
 
 
-def segment(model, image, box, device, imgsz=None):
+def pink_point(image, box):
+    """Obtém um ponto positivo no interior cromático da caixa, quando presente."""
+    if box is None:
+        return None
+    height, width = image.shape[:2]
+    x1, y1 = max(0, int(box[0])), max(0, int(box[1]))
+    x2, y2 = min(width, int(np.ceil(box[2]))), min(height, int(np.ceil(box[3])))
+    if x2 <= x1 or y2 <= y1:
+        return None
+    rose = chroma(image[y1:y2, x1:x2], limitar_altura=False)
+    if rose.sum() < 32:
+        return None
+    distance = cv2.distanceTransform(np.pad(rose.astype(np.uint8), 1), cv2.DIST_L2, 5)[1:-1, 1:-1]
+    y, x = np.unravel_index(distance.argmax(), distance.shape)
+    return [int(x+x1), int(y+y1)]
+
+
+def segment(model, image, box, device, imgsz=None, point=None):
     height, width = image.shape[:2]
     if box is None:
         return np.zeros((height, width), dtype=bool)
@@ -44,7 +61,8 @@ def segment(model, image, box, device, imgsz=None):
     right, bottom = min(width,int(np.ceil(x2))+margin), min(height,int(np.ceil(y2))+margin)
     crop = np.ascontiguousarray(image[top:bottom, left:right])
     prompt = [x1-left,y1-top,x2-left,y2-top]
-    result = model.predict(crop, bboxes=[prompt], imgsz=imgsz or CFG["sam_imgsz"], verbose=False, device=device)[0]
+    extras = {"points": [[point[0]-left, point[1]-top]], "labels": [1]} if point is not None else {}
+    result = model.predict(crop, bboxes=[prompt], imgsz=imgsz or CFG["sam_imgsz"], verbose=False, device=device, **extras)[0]
     mask = np.zeros((height, width), dtype=bool)
     if result.masks is not None and len(result.masks.data):
         local = result.masks.data[0].cpu().numpy().astype(np.uint8)

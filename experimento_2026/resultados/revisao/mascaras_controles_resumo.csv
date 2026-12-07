@@ -1,0 +1,5 @@
+teste,metodo,n,mascaras,IoU,Dice,IoU_condicional
+M1,anterior_mesma_resolucao,16,0,0.0,0.0,
+M1,revisado_416_mesmo_limiar,16,0,0.0,0.0,
+M2,anterior_mesma_resolucao,18,8,0.06909367524420297,0.11618840325502669,0.15546076929945668
+M2,revisado_416_mesmo_limiar,18,5,0.09753448502189577,0.14108420297302054,0.35112414607882475

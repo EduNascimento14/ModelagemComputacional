@@ -1,0 +1,9 @@
+teste,quadro,tipo,arquivo,iou_caixa_revisado,confianca_revisado
+M1,0,pluma_perdida,M1/pluma_perdida_0000.jpg,0.0,
+M1,300,mal_localizada,M1/mal_localizada_0300.jpg,0.4502633432147581,0.0933883935213089
+M1,330,acerto,M1/acerto_0330.jpg,0.6118511998376255,0.10089391469955444
+M1,240,candidata_anterior,M1/candidata_anterior_0240.jpg,0.0,
+M2,0,pluma_perdida,M2/pluma_perdida_0000.jpg,0.0,
+M2,15,acerto,M2/acerto_0015.jpg,0.7306724775699551,0.0874808207154274
+M2,240,mal_localizada,M2/mal_localizada_0240.jpg,0.11775072673011523,0.1242125928401947
+M2,15,candidata_anterior,M2/candidata_anterior_0015.jpg,0.7306724775699551,0.0874808207154274

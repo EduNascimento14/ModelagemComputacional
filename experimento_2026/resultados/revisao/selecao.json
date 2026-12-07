@@ -1,0 +1,22 @@
+{
+  "imgsz": 512,
+  "confianca": 0.075,
+  "modo": "exploratório em predições cruzadas",
+  "regra_resolucao": "416 por padrão; aumento requer +0,020 mAP médio e queda individual máxima de 0,020",
+  "regra_limiar": "entre 0,005 e 0,25, maximiza F1 top com precisão ≥ 0,50 e até 1 alerta em 6 recortes negativos; empate favorece limiar maior; sem candidato mantém 0,25",
+  "mAP_revisado_por_resolucao": {
+    "416": {
+      "M1": 0.040891089108910886,
+      "M2": 0.01155518823785404
+    },
+    "512": {
+      "M1": 0.10215758841559656,
+      "M2": 0.011386138613861384
+    },
+    "640": {
+      "M1": 0.03579727238116973,
+      "M2": 0.002227140007233806
+    }
+  },
+  "limiar_atendeu_regra": true
+}

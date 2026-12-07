@@ -1,0 +1,7 @@
+{
+  "imgsz": 512,
+  "confianca": 0.075,
+  "sam_imgsz": 256,
+  "sam_ponto_rosa": false,
+  "status": "perfil exploratório. Validação em vídeo independente pendente."
+}

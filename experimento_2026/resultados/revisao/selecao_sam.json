@@ -1,0 +1,24 @@
+{
+  "sam_imgsz": 256,
+  "sam_ponto_rosa": false,
+  "condicao": "revisado_256",
+  "IoU_por_configuracao": {
+    "revisado_256": {
+      "M1": 0.15412175265665096,
+      "M2": 0.056548830990344946
+    },
+    "revisado_escolhido": {
+      "M1": 0.14218452646740792,
+      "M2": 0.05160793283510027
+    },
+    "revisado_ponto_256": {
+      "M1": 0.16505800688288197,
+      "M2": 0.05876528110473779
+    },
+    "revisado_ponto_512": {
+      "M1": 0.15195638509382078,
+      "M2": 0.047854042798417
+    }
+  },
+  "regra": "Ponto exige ganho médio ≥0,015 à mesma resolução e queda ≤0,025 por vídeo. Entre alternativas até 0,012 da melhor IoU média, favorece 256 e caixa simples."
+}

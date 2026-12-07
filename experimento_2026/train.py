@@ -56,21 +56,41 @@ def synthetic(scene, idx, positive):
     return image, tight(alpha_area > .08)
 
 
-def examples(data, root, seq, rows_meta, supervised=False):
+def examples(data, root, seq, rows_meta, supervised=False, revision=None):
     rows = []
     count = next(r["quadros"] for r in rows_meta if r["sequencia"] == seq)
     manual = {}
-    if supervised:
+    if supervised or revision is not None:
         content = json.loads((ROOT / "referencia.json").read_text(encoding="utf-8"))
         manual = {int(index): polygons for index, (_, polygons) in content["anotacoes"][seq].items()}
-    step = 24 if supervised else CFG["train_step"]
-    indexes = sorted(set(range(0, count, step)) | manual.keys())
+    step = 24 if supervised and revision is None else CFG["train_step"]
+    indexes = set(range(0, count, step))
+    if supervised:
+        indexes.update(manual)
+    indexes = sorted(indexes)
     for i, image in frames(data / CFG["data"][seq]["file"], indexes):
-        box = tight(ref_mask(manual[i])) if i in manual else tight(chroma(image))
-        source = "MOV/caixa a partir de polígono manual" if i in manual else "MOV/pseudocaixa cromática"
+        chromatic = tight(chroma(image))
+        if i in manual:
+            box = tight(ref_mask(manual[i]))
+            source = "MOV/caixa a partir de polígono manual"
+        elif revision is not None:
+            try:
+                box = [coord*2 for coord in revision[seq][str(i)]]
+            except KeyError as error:
+                raise ValueError(f"Falta uma caixa revisada para {seq} quadro {i}.") from error
+            source = "MOV/caixa revisada visualmente"
+        else:
+            box = chromatic
+            source = "MOV/pseudocaixa cromática"
         if box or not supervised:
             write_example(root, "train", f"{seq}_{i:04}", image, box, source, rows)
-        if box and (not supervised or i % (step * 4) == 0):
+            if revision is not None:
+                rows[-1]["caixa_cromatica_anterior"] = chromatic
+        # Na ablação, mantemos os recortes que existiam a partir da seleção cromática.
+        neg_basis = chromatic if revision is not None else box
+        if neg_basis and (not supervised or revision is not None or i % (step * 4) == 0):
+            if revision is not None and i % step != 0:
+                continue
             # M2 tem fumaça no terço superior. Nesse ângulo, use a faixa à esquerda da fonte.
             negative = image[:H//3] if seq=="M1" else image[:,:W*35//100]
             neg = cv2.resize(negative, (W//2,H//2), interpolation=cv2.INTER_AREA)
@@ -79,14 +99,14 @@ def examples(data, root, seq, rows_meta, supervised=False):
     return rows
 
 
-def prepare(data, dest, seq, rows_meta):
+def prepare(data, dest, seq, rows_meta, revision=None):
     final = seq == "final"
     sources = list(CFG["data"]) if final else [seq]
     hold = [] if final else [s for s in CFG["data"] if s not in sources]
     root = (dest / "datasets" / f"treino_{seq}").resolve()
     rows = []
     for source in sources:
-        rows.extend(examples(data, root, source, rows_meta, supervised=final))
+        rows.extend(examples(data, root, source, rows_meta, supervised=final, revision=revision))
     for scene in (1, 2, 3):
         for i in range(8):
             image, box = synthetic(scene, i, i >= 2)
@@ -96,8 +116,8 @@ def prepare(data, dest, seq, rows_meta):
     cfg.write_text(f"path: '{root.as_posix()}'\ntrain: images/train\nval: images/val\nnames: [pluma]\n", encoding="utf-8")
     json_save(dest / f"divisao_{seq}.json", {"treino": sources, "validacao_diagnostica": ["S1", "S2", "S3"],
                                             "teste_experimental": hold, "selecao_checkpoint": "last, épocas fixas",
-                                            "passo_original": 24 if final else CFG["train_step"],
-                                            "anotacoes_manuais_usadas_no_treino": final})
+                                            "passo_original": 24 if final and revision is None else CFG["train_step"],
+                                            "anotacoes_manuais_usadas_no_treino": final or revision is not None})
     return cfg
 
 
@@ -108,18 +128,21 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--fold", nargs="+", choices=["M1","M2","final"], default=["M1","M2"])
+    parser.add_argument("--revisar", type=Path, help="JSON de caixas de treino revisadas.")
+    parser.add_argument("--imgsz", type=int, default=CFG["imgsz"])
     args = parser.parse_args()
     os.environ.setdefault("YOLO_CONFIG_DIR", str((args.out / "ultralytics").resolve()))
-    torch.set_num_threads(CFG["threads"])
+    torch.set_num_threads(int(os.getenv("PLUMA_THREADS", CFG["threads"])))
     rows = metadata(args.data, args.out)
     args.out = args.out.resolve()
+    revision = json.loads(args.revisar.read_text(encoding="utf-8"))["caixas"] if args.revisar else None
     for seq in args.fold:
-        ds = prepare(args.data, args.out, seq, rows)
+        ds = prepare(args.data, args.out, seq, rows, revision)
         start = args.assets / "yolo11n.pt"
         run_dir = args.out / "treinos"
         run_name = f"treino_{seq}"
         model = YOLO(str(start.resolve()))
-        model.train(data=str(ds), epochs=CFG["epochs"], imgsz=CFG["imgsz"], batch=CFG["batch"],
+        model.train(data=str(ds), epochs=CFG["epochs"], imgsz=args.imgsz, batch=CFG["batch"],
                     seed=CFG["seed"], deterministic=True, workers=0, project=str(run_dir), name=run_name, exist_ok=True,
                     device=args.device, amp=False, optimizer="AdamW", lr0=.0015, lrf=.08, warmup_epochs=1,
                     mosaic=0, mixup=0, copy_paste=0, fliplr=.30, flipud=0, translate=.06, scale=.20,
@@ -128,6 +151,8 @@ def main():
         json_save(run_dir / run_name / "pesos.json", {"inicial": start.name, "sha256_inicial": sha(start),
                                                      "selecionado": last.name, "sha256_final": sha(last),
                                                      "epocas": CFG["epochs"], "device": args.device,
+                                                     "imgsz_treino": args.imgsz,
+                                                     "sha256_revisao": sha(args.revisar) if args.revisar else None,
                                                      "sha256_fontes_treino": {
                                                          r["sequencia"]:r["sha256"] for r in rows
                                                          if seq=="final" or r["sequencia"]==seq}})

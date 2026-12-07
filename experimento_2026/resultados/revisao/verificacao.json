@@ -1,0 +1,58 @@
+{
+  "M1": {
+    "quadros": 669,
+    "origem": "MOV original que participou do ajuste final",
+    "independente": false,
+    "metodos": {
+      "YOLO+SAM": 669,
+      "cromatico_rosa": 0,
+      "sem_mascara": 0
+    },
+    "sha256_midia": "38875e65321e65b5d99ef770d9ece53b83089cbc705f463f58fadfe4c99948bd",
+    "sha256_yolo": "2fabf426435bb30014003e31cc0b9043ad996fbbfd3b6b791ed40e451abde857",
+    "paineis": 4,
+    "analise_notebook": false
+  },
+  "M2": {
+    "quadros": 467,
+    "origem": "MOV original que participou do ajuste final",
+    "independente": false,
+    "metodos": {
+      "YOLO+SAM": 459,
+      "cromatico_rosa": 8,
+      "sem_mascara": 0
+    },
+    "sha256_midia": "c3c0cccc499ba59f2ec1f6f2fce92875c699087e6efb62c28aef579cc2879f09",
+    "sha256_yolo": "2fabf426435bb30014003e31cc0b9043ad996fbbfd3b6b791ed40e451abde857",
+    "paineis": 5,
+    "analise_notebook": false
+  },
+  "imagem_M2": {
+    "quadros": 1,
+    "origem": "PNG do quadro 240 de M2",
+    "independente": false,
+    "metodos": {
+      "YOLO+SAM": 1,
+      "cromatico_rosa": 0,
+      "sem_mascara": 0
+    },
+    "sha256_midia": "c71c4464523f7d1a62cb6484579829b29ed5c329c963c71d065966e8e2db1caf",
+    "sha256_yolo": "2fabf426435bb30014003e31cc0b9043ad996fbbfd3b6b791ed40e451abde857",
+    "paineis": 1,
+    "analise_notebook": true
+  },
+  "video_retrato_M1": {
+    "quadros": 41,
+    "origem": "recorte vertical de M1, iniciado em 7 s e redimensionado para 360 × 640",
+    "independente": false,
+    "metodos": {
+      "YOLO+SAM": 41,
+      "cromatico_rosa": 0,
+      "sem_mascara": 0
+    },
+    "sha256_midia": "b04647a885a6d1619089b076334bd9dd839e3fee5545f985e8edb38e189c1e7e",
+    "sha256_yolo": "2fabf426435bb30014003e31cc0b9043ad996fbbfd3b6b791ed40e451abde857",
+    "paineis": 4,
+    "analise_notebook": true
+  }
+}

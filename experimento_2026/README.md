@@ -1,15 +1,15 @@
 # Detecção e análise de pluma
 
-Projeto de Modelagem Computacional da UNIFESP. O notebook que já estava em uso continua no [mesmo endereço do Colab](https://colab.research.google.com/github/EduNascimento14/ModelagemComputacional/blob/main/experimento_2026/Projeto_Pluma_2026.ipynb). Consulte o [relatório técnico](RELATORIO.md) e os [resultados resumidos do modelo final](resultados/modelo_final/).
+Projeto de Modelagem Computacional da UNIFESP. O notebook continua no [mesmo endereço do Colab](https://colab.research.google.com/github/EduNascimento14/ModelagemComputacional/blob/main/experimento_2026/Projeto_Pluma_2026.ipynb). Consulte o [relatório técnico da revisão](RELATORIO.md), os [resultados desta comparação](resultados/revisao/) e a [entrega anterior](https://github.com/EduNascimento14/ModelagemComputacional/tree/4a563b62a81e2920ff7c504dedf6530164e4ae6b/experimento_2026).
 
 ## Começar no Colab
 
 1. Abra o notebook e deixe `MODO = 'analise'`. Selecione GPU quando disponível.
-2. Envie `Pluma_Atualizada_Modelos.zip` quando for solicitado. Se já extraiu o pacote no ambiente, indique `PLUMA_ASSETS` e `PLUMA_PESOS_FINAL`. O notebook verifica o SHA-256 dos pesos iniciais e o peso final acompanhado de proveniência.
+2. Envie `Pluma_Revisada_Modelos.zip` quando for solicitado. Se já extraiu o pacote no ambiente, indique `PLUMA_ASSETS` e `PLUMA_PESOS_FINAL`. O peso padrão é `pesos/yolo_pluma_revisado.pt`. Mantenha `pesos.json` ao lado dele para verificar o hash e aplicar o perfil de inferência da revisão.
 3. Envie uma imagem ou vídeo ou ajuste `ENTRADA` para um caminho local do Colab, como `Path('/content/meu_video.mp4')`. O notebook também aceita caminhos de um Drive previamente montado. Análises de fumaça rosa podem ativar `COR_ROSA = True`. Na interface de upload padrão, envie um arquivo de mídia por vez.
 4. Execute as células e baixe `Pluma_Nova_Execucao.zip` pela aba Arquivos. O modo `analise` carrega os pesos; cada nova mídia passa apenas pela inferência e pela exportação.
 
-`MODO = 'treinar'` usa os dois MOV originais de `Pluma_Entradas.zip` para ajustar o modelo final. Ele grava um novo checkpoint em `treino_final_*/pesos/`. Depois do treino, indique o caminho desse checkpoint no modo `analise`. `MODO = 'cruzado'` usa os dois pesos cruzados incluídos no pacote. Os [resultados de M1](resultados/M1/metricas.csv) e [M2](resultados/M2/metricas.csv) da avaliação cruzada permanecem disponíveis.
+`MODO = 'treinar'` usa os dois MOV de `Pluma_Entradas.zip` e as caixas revisadas para ajustar um novo checkpoint em `treino_final_*/pesos/`. Depois do treino, indique esse caminho no modo `analise`. `MODO = 'comparar'` usa os quatro pesos cruzados antigos e revisados para refazer a comparação. `MODO = 'cruzado'` reproduz a avaliação histórica, incluindo o FSRCNN. Os [resultados históricos de M1](resultados/M1/metricas.csv) e [M2](resultados/M2/metricas.csv) permanecem disponíveis.
 
 ## Execução local
 
@@ -27,12 +27,12 @@ Abra `experimento_2026/Projeto_Pluma_2026.ipynb`, configure a entrada e execute.
 O mesmo analisador pode ser chamado pela linha de comando, a partir da raiz do pacote:
 
 ```sh
-python experimento_2026/uso.py --entrada minha_imagem.png --pesos pesos/yolo_pluma_final.pt --proveniencia pesos/pesos.json --sam assets/mobile_sam.pt --saida minhas_saidas/imagem
-python experimento_2026/uso.py --entrada meu_video.mov --pesos pesos/yolo_pluma_final.pt --proveniencia pesos/pesos.json --sam assets/mobile_sam.pt --saida minhas_saidas/video --cor-rosa
-python experimento_2026/train.py --data dados --assets assets --out meus_treinos/ajuste_01 --fold final
+python experimento_2026/uso.py --entrada minha_imagem.png --pesos pesos/yolo_pluma_revisado.pt --proveniencia pesos/pesos.json --sam assets/mobile_sam.pt --saida minhas_saidas/imagem
+python experimento_2026/uso.py --entrada meu_video.mov --pesos pesos/yolo_pluma_revisado.pt --proveniencia pesos/pesos.json --sam assets/mobile_sam.pt --saida minhas_saidas/video --cor-rosa
+python experimento_2026/train.py --data dados --assets assets --out meus_treinos/ajuste_01 --fold final --revisar experimento_2026/caixas_treino_revisadas.json
 ```
 
-Use uma pasta de saída distinta por entrada ou versão. `--device 0` seleciona GPU CUDA quando disponível. `--confianca`, `--max-lado` e `--sam-lado` permitem mudar o limiar e as resoluções de trabalho. Para automatizar o notebook, também estão disponíveis `PLUMA_ENTRADA`, `PLUMA_MODO`, `PLUMA_PESOS_FINAL`, `PLUMA_PROVENIENCIA`, `PLUMA_DADOS`, `PLUMA_SAIDA`, `PLUMA_COR_ROSA` e `PLUMA_DEVICE`. Um lote pode ser fornecido como JSON em `PLUMA_LOTE_JSON`, com identificadores de pastas como chaves e caminhos de mídia como valores.
+Use uma pasta de saída distinta por entrada ou versão. `--device 0` seleciona GPU CUDA quando disponível. `--confianca`, `--yolo-lado`, `--max-lado` e `--sam-lado` permitem mudar o limiar e as resoluções. A opção `--sam-ponto-rosa` acrescenta um ponto cromático na caixa quando há uma região rosa utilizável. `--no-sam-ponto-rosa` usa apenas a caixa. No notebook, os equivalentes são `PLUMA_CONFIANCA`, `PLUMA_YOLO_LADO`, `PLUMA_SAM_LADO` e `PLUMA_SAM_PONTO_ROSA` (0 ou 1). Também é possível automatizar com `PLUMA_ENTRADA`, `PLUMA_MODO`, `PLUMA_PESOS_FINAL`, `PLUMA_PROVENIENCIA`, `PLUMA_DADOS`, `PLUMA_SAIDA`, `PLUMA_COR_ROSA` e `PLUMA_DEVICE`. Um lote pode ser fornecido como JSON em `PLUMA_LOTE_JSON`, com identificadores de pastas como chaves e caminhos como valores.
 
 ## Saídas
 
@@ -47,7 +47,13 @@ Use uma pasta de saída distinta por entrada ou versão. `--device 0` seleciona 
 | `execucao.json` | Proveniência, hashes, versões, escala da grade, parâmetros de inferência e contagem por método. |
 | `avaliacao_anotada.csv` e `avaliacao_anotada.json` | Avaliação opcional de uma entrada anotada. Caixas a IoU ≥ 0,50 e métricas de máscara para SAM e saída final. |
 
-A jornada normal de inferência usa a caixa de maior confiança do YOLO11n a partir de 0,25 e o MobileSAM guiado por essa caixa. Se habilitado, o controle rosa atua somente quando esse caminho fica sem máscara e aplica diferenças fixas entre os canais de cor. A saída marca `YOLO+SAM`, `cromatico_rosa` ou `sem_mascara`. O controle rosa é sensível a objetos de cor semelhante. O eixo principal é axial no intervalo de 0 a 180 graus, com x para a direita e y para baixo. Os pixels reportados correspondem à grade nativa depois da orientação da mídia. As áreas são estimativas da máscara da grade de trabalho remapeada para a grade nativa.
+A análise usa a caixa de maior confiança acima do limiar do [perfil de inferência](resultados/revisao/perfil_inferencia.json) e o MobileSAM guiado pela caixa. O campo `prompt_sam` registra o uso de caixa simples ou caixa com ponto. Se habilitado, o controle rosa alternativo atua quando o fluxo fica sem máscara. A saída identifica `YOLO+SAM`, `cromatico_rosa` ou `sem_mascara`. Ambos os usos do rosa são sensíveis a objetos de cor semelhante. O eixo principal é axial de 0 a 180 graus, com x para a direita e y para baixo. Os pixels correspondem à grade nativa depois da orientação da mídia.
+
+## Reproduzir a comparação cruzada
+
+A comparação trocou os rótulos na mesma amostra de treino, conservando o vídeo de teste de cada divisão. O diretório `resultados/revisao/` contém a auditoria das caixas, as tabelas de antes e depois, a sensibilidade ao limiar e as comparações do SAM. O aumento para 512 e 640 foi testado na inferência. A escolha de limiar é exploratória; os recortes negativos vêm dos próprios vídeos e a validação procedural tem outro domínio visual.
+
+Pelo terminal, use `train.py --fold M1 M2 --revisar experimento_2026/caixas_treino_revisadas.json` para ajustar novamente os dois pesos cruzados revisados. `comparar_revisao.py --etapa inferir` recebe os pesos que testam M1 e M2, treinados em M2 e M1 respectivamente. Execute para `--grupo anterior` e `--grupo revisado` e depois rode as etapas `comparar`, `mascaras` e `controles_sam` na mesma pasta `--out`. O notebook, em modo `comparar`, encadeia essas etapas usando os pesos prontos.
 
 ## Teste anotado
 
@@ -85,6 +91,6 @@ Para refazer o ERA5 e os cenários dos dois MOV, ative `PLUMA_ERA5_REPROCESSAR=1
 
 ## Pacotes da entrega
 
-- `Pluma_Atualizada_Modelos.zip` contém código, notebook, pesos finais e cruzados, pesos de partida e registros de treino.
-- `Pluma_Atualizada_Resultados.zip` contém reanálises, painéis, máscaras, vídeos, gráficos, entradas derivadas de verificação, tabelas ERA5, cenários e relatório em PDF.
+- `Pluma_Revisada_Modelos.zip` contém código, notebook, modelo final revisado, quatro pesos cruzados, pesos de partida e registros de treino.
+- `Pluma_Revisada_Resultados.zip` contém a comparação cruzada, reanálises, painéis, máscaras, vídeos, gráficos, verificação em mídia derivada e relatório em PDF.
 - `Pluma_Entradas.zip` contém os MOV originais, as fotos de referência e o enunciado, acompanhados de SHA-256.

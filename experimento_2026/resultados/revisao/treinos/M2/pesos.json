@@ -1,0 +1,13 @@
+{
+  "inicial": "yolo11n.pt",
+  "sha256_inicial": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "selecionado": "last.pt",
+  "sha256_final": "8e81ab93a7a0037e39abe391d8b9be4498920bc59188b416785411cf368acd63",
+  "epocas": 12,
+  "device": "cpu",
+  "imgsz_treino": 416,
+  "sha256_revisao": "d651ffe901a0d84a55629909b5f66432e4d2f5b834c73a71838e753f8a7683bb",
+  "sha256_fontes_treino": {
+    "M2": "c3c0cccc499ba59f2ec1f6f2fce92875c699087e6efb62c28aef579cc2879f09"
+  }
+}
