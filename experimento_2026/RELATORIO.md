@@ -3,6 +3,12 @@
 Modelagem Computacional · UNIFESP · Profa. Raquel Lobosco
 São José dos Campos, SP · Experimento de 30 de novembro de 2026
 
+**Integrantes**
+
+- Eduardo Nascimento — RA 168.800
+- Rebeka Wolpi — RA 176598
+- Aline Breda Kuster — RA 168495
+
 ## Resumo
 
 Dois vídeos de uma emissão de fumaça rosa permitiram comparar a influência do localizador na forma segmentada. Cada gravação foi testada com o detector treinado na outra. Em 34 quadros com contorno de referência, o MobileSAM guiado pelo YOLO gerou 30 máscaras ao reduzir a confiança mínima de 0,075 para 0,015. A IoU média, incluindo as ausências, passou de 0,154 para 0,399 na primeira tomada e de 0,057 para 0,253 na segunda. A caixa obtida pela cor forneceu máscara em todos os positivos, com IoU de 0,658 e 0,457, respectivamente. Houve um alarme cromático nos seis recortes de fundo. A segunda tomada, com fumaça alongada e frequentemente truncada, permaneceu mais difícil de segmentar. A área e o centroide foram medidos em pixels nos 1.136 quadros. O vento de grade foi associado aos horários das tomadas e alimentou dois cenários horizontais de advecção e difusão.

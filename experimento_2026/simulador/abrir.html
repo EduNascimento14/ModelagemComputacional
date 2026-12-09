@@ -1,0 +1,14 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simulador de pluma</title><style>html,body,iframe{height:100%;width:100%;margin:0;border:0}body{font:1rem system-ui;color:#19303a}p{padding:1rem}</style><p id="aviso">Carregando o simulador… <a href="https://github.com/EduNascimento14/ModelagemComputacional/raw/refs/heads/main/experimento_2026/simulador/index.html">Baixar HTML para abrir no navegador</a></p><script>
+(async () => {
+  const hint = document.getElementById('aviso');
+  try {
+    const response = await fetch('https://raw.githubusercontent.com/EduNascimento14/ModelagemComputacional/main/experimento_2026/simulador/index.html');
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const frame = document.createElement('iframe');
+    frame.title = 'Laboratório interativo de pluma';
+    frame.allowFullscreen = true;
+    frame.src = URL.createObjectURL(new Blob([await response.arrayBuffer()], {type:'text/html;charset=utf-8'}));
+    hint.replaceWith(frame);
+  } catch (error) { hint.firstChild.textContent = 'Falha ao carregar o simulador. '; }
+})();
+</script></html>
